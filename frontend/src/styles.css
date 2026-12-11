@@ -73,3 +73,65 @@ pre {
 .err { color: #ff8f7a; font: 13px/1.45 system-ui, sans-serif; }
 .live input { width: 100%; }
 a.link { color: var(--shu); }
+
+.stage {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: start;
+  margin-bottom: 8px;
+}
+@media (max-width: 900px) {
+  .stage { grid-template-columns: 1fr; }
+}
+.stage-side .seats {
+  grid-template-columns: 1fr;
+  margin-bottom: 0;
+}
+.card.elim { opacity: 0.55; filter: grayscale(0.35); }
+
+.arena-board {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, #f3e6c8, #d9bf8e 70%, #b8955e);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+.arena-board svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.board-chip {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(28, 20, 16, 0.88);
+  color: #efe4cf;
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  font: 600 0.85rem/1.2 system-ui, sans-serif;
+  white-space: nowrap;
+  z-index: 2;
+  letter-spacing: 0.04em;
+}
+.board-chip.chip-lock {
+  background: rgba(40, 90, 60, 0.9);
+  color: #b8ffd4;
+}
+.board-caption { margin: 10px 2px 0; }
+.ar-piece.moved {
+  animation: land 0.35s ease-out;
+}
+@keyframes land {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+.check-ring {
+  animation: pulse 0.7s ease-in-out infinite alternate;
+}
+@keyframes pulse {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}

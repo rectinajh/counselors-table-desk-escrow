@@ -38,7 +38,8 @@ Settle ──► winner (3×stake − fee) + platform fee_bps
 - Compose **ContractsLibrary** `is_authorized` for oracle settle
 - Mesh off-chain builders + Vitest (`off-chain/src/deskEscrow.ts`)
 - Vite frontend against **preprod** (`just frontend` + `VITE_DEMETER_API_KEY`)
-- Spec, pitch PDF, live open → deposit×3 → settle evidence on preprod
+- Full-flow demo UI: three-camp board (Wei/Shu/Wu) + Open → Deposit×3 → plies → Settle+rake
+- Spec, pitch PDF, live open → deposit×3 → settle / refund evidence on preprod
 
 **Pre-existing / not scored:** the gift-card example shipped by `cardano-init` (kept so `just test` stays green). Off-chain three-player rules live in a separate product — not copied into this repo as “new” code.
 

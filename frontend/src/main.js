@@ -1,8 +1,14 @@
 /**
- * DeskEscrow frontend — flow demo + Live preprod panel.
- * Accepts an external Demeter / Blockfrost-compatible key
- * (VITE_DEMETER_API_KEY or paste in UI). Signing txs stay in off-chain Mesh scripts.
+ * DeskEscrow frontend — full flow demo with three-camp board + Live preprod.
  */
+import {
+  DEMO_PLIES,
+  applyPly,
+  openingPieces,
+  renderBoardSvg,
+  SEAT as BOARD_SEAT,
+} from './board.js'
+
 const SEAT_LABELS = ['Wei', 'Shu', 'Wu']
 const STAKE = 5_000_000n
 const FEE_BPS = 250
@@ -15,10 +21,15 @@ const DEFAULT_BASE =
 const EVIDENCE = {
   open: 'c173fc96dab1200bcbf06c1bf1ee8970651c17496117bbf381afb8c4c07774c2',
   settle: '89846164bde5117dc590e0f74662738d299f9b085fb040d08d15d0da6634d39f',
+  refund: 'e3706f471f988ee51e90d66ec725ddab8788f50716c1e9279c285de3327e6d57',
 }
 
 function feeOf(pot, feeBps) {
   return (pot * BigInt(feeBps)) / 10_000n
+}
+
+function sleep(ms) {
+  return new Promise((r) => setTimeout(r, ms))
 }
 
 const state = {
@@ -29,6 +40,14 @@ const state = {
   scriptAddress: SCRIPT_ADDRESS,
   providerKey: import.meta.env.VITE_DEMETER_API_KEY || '',
   providerBase: DEFAULT_BASE,
+  demoRunning: false,
+  board: {
+    pieces: openingPieces(),
+    eliminated: [false, false, false],
+    lastId: null,
+    checked: [false, false, false],
+    overlay: null,
+  },
   live: {
     status: 'idle',
     health: null,
@@ -54,30 +73,63 @@ function phase() {
   return 'open'
 }
 
+function resetBoard() {
+  state.board = {
+    pieces: openingPieces(),
+    eliminated: [false, false, false],
+    lastId: null,
+    checked: [false, false, false],
+    overlay: null,
+  }
+}
+
 function openTable() {
+  if (state.demoRunning) return
   state.deposited = [false, false, false]
   state.winner = null
   state.step = 'bet'
+  resetBoard()
   push('Opened table Wei/Shu/Wu · stake 5 ADA each · fee 2.5% · waiting deposits')
 }
 
 function deposit(seat) {
+  if (state.demoRunning) return
   if (state.deposited[seat]) return
   state.deposited[seat] = true
   const n = state.deposited.filter(Boolean).length
   push(`${SEAT_LABELS[seat]} deposited 5 ADA (${n}/3)`)
   if (n === 3) {
     state.step = 'live'
-    push('All seats locked · board may start off-chain (sanguoxiangqi / simulate)')
+    state.board.overlay = 'ESCROW LOCKED'
+    push('All seats locked on Cardano · off-chain board may start')
   }
   render()
 }
 
-function simulateEndgame() {
-  if (!state.deposited.every(Boolean)) return
-  state.winner = 0
-  state.step = 'settle'
-  push('Simulated endgame: Wei wins (last king). Ready to settle on-chain.')
+function applyBoardPly(ply) {
+  state.board.pieces = applyPly(state.board.pieces, ply)
+  if (ply.lastId) state.board.lastId = ply.lastId
+  if (ply.eliminated) state.board.eliminated = ply.eliminated
+  if (ply.checked) state.board.checked = ply.checked
+  if (ply.overlay != null) state.board.overlay = ply.overlay
+  if (ply.winner != null) {
+    state.winner = ply.winner
+    state.step = 'settle'
+  }
+}
+
+async function playBoardDemo() {
+  if (!state.deposited.every(Boolean) || state.winner != null) return
+  state.step = 'live'
+  state.board.overlay = null
+  for (const ply of DEMO_PLIES) {
+    applyBoardPly(ply)
+    push(`Board · ${ply.msg}`)
+    await sleep(900)
+    if (!state.demoRunning && state.step === 'live') {
+      /* manual play continues */
+    }
+  }
 }
 
 function settle() {
@@ -85,11 +137,54 @@ function settle() {
   const fee = feeOf(pot(), FEE_BPS)
   const payout = pot() - fee
   state.step = 'done'
+  state.board.overlay = `${BOARD_SEAT[state.winner]} wins · rake`
   push(
-    `Settle · winner Wei receives ${payout} lovelace · platform fee ${fee} lovelace (${FEE_BPS} bps)`,
+    `Settle · winner ${SEAT_LABELS[state.winner]} receives ${payout} lovelace · platform fee ${fee} lovelace (${FEE_BPS} bps)`,
   )
-  push('Oracle must sign Settle { winner: 0 } — ContractsLibrary is_authorized(VerificationKey)')
+  push('Oracle signs Settle { winner } — ContractsLibrary is_authorized(VerificationKey)')
   push(`Live settle on preprod: https://preprod.cardanoscan.io/transaction/${EVIDENCE.settle}`)
+}
+
+/** One-click: open → deposit×3 → animated board → settle + rake. */
+async function runFullDemo() {
+  if (state.demoRunning) return
+  state.demoRunning = true
+  state.deposited = [false, false, false]
+  state.winner = null
+  state.step = 'open'
+  resetBoard()
+  state.log = []
+  render()
+  push('▶ Full demo · DeskEscrow + off-chain three-camp board')
+
+  state.step = 'bet'
+  push('1/5 Open table on Cardano (parking UTxO + datum)')
+  await sleep(500)
+
+  for (let i = 0; i < 3; i++) {
+    state.deposited[i] = true
+    push(`2/5 ${SEAT_LABELS[i]} Deposit { seat: ${i} } · +5 ADA locked`)
+    render()
+    await sleep(450)
+  }
+  state.step = 'live'
+  state.board.overlay = 'ESCROW LOCKED'
+  push('3/5 Phase Seated · pot 15 ADA · board may play off-chain')
+  render()
+  await sleep(700)
+  state.board.overlay = null
+
+  push('4/5 Off-chain match (Wei / Shu / Wu) — not scored on-chain')
+  for (const ply of DEMO_PLIES) {
+    applyBoardPly(ply)
+    push(`   · ${ply.msg}`)
+    await sleep(850)
+  }
+
+  settle()
+  push('5/5 On-chain settle + rake · see Live preprod evidence')
+  state.demoRunning = false
+  render()
 }
 
 async function demeterFetch(path) {
@@ -122,7 +217,6 @@ async function connectPreprod() {
   state.live.error = null
   render()
   try {
-    // Demeter health (root or /health)
     let health = null
     try {
       const base = state.providerBase.replace(/\/$/, '')
@@ -174,9 +268,9 @@ function renderLivePanel() {
     <section class="panel live">
       <h2>Live preprod</h2>
       <p class="note">
-        Runs against Cardano <strong>preprod</strong> via your Demeter / Blockfrost-compatible key
-        (env <code>VITE_DEMETER_API_KEY</code> or paste below). Signed open/deposit/settle txs use
-        Mesh in <code>off-chain/scripts/preprod-live.mjs</code> with the same key.
+        Cardano <strong>preprod</strong> via Demeter / Blockfrost key
+        (<code>VITE_DEMETER_API_KEY</code> or paste). Signed txs:
+        <code>off-chain/scripts/preprod-live.mjs</code>.
       </p>
       <div class="row">
         <input id="prov-base" style="flex:1;min-width:220px" value="${state.providerBase}"
@@ -198,10 +292,13 @@ function renderLivePanel() {
             } · open h=${L.openTx?.block_height} · settle h=${L.settleTx?.block_height}</p>
              <p class="note">
                <a class="link" target="_blank" rel="noreferrer"
-                 href="https://preprod.cardanoscan.io/transaction/${EVIDENCE.open}">Open tx</a>
+                 href="https://preprod.cardanoscan.io/transaction/${EVIDENCE.open}">Open</a>
                ·
                <a class="link" target="_blank" rel="noreferrer"
-                 href="https://preprod.cardanoscan.io/transaction/${EVIDENCE.settle}">Settle tx</a>
+                 href="https://preprod.cardanoscan.io/transaction/${EVIDENCE.settle}">Settle</a>
+               ·
+               <a class="link" target="_blank" rel="noreferrer"
+                 href="https://preprod.cardanoscan.io/transaction/${EVIDENCE.refund}">Refund</a>
                ·
                <a class="link" target="_blank" rel="noreferrer"
                  href="https://preprod.cardanoscan.io/address/${SCRIPT_ADDRESS}">Script</a>
@@ -222,23 +319,28 @@ function render() {
   const steps = [
     ['open', 'Open'],
     ['bet', 'Deposit×3'],
-    ['live', 'Play off-chain'],
+    ['live', 'Play board'],
     ['settle', 'Settle'],
-    ['done', 'On-chain'],
+    ['done', 'Rake on-chain'],
   ]
+  const B = state.board
+  const lockedEscrow = state.deposited.every(Boolean) && state.winner == null && state.step === 'live'
+
   app.innerHTML = `
   <main>
     <header>
       <h1>Counselor's Table · DeskEscrow</h1>
       <p>
         Three seats — <strong>Wei · Shu · Wu</strong> — lock ADA into a Cardano escrow.
-        The board stays off-chain. When the last king stands, an oracle settles the pot
-        and the platform takes a per-table rake. Built with <code>cardano-init</code>
-        + ContractsLibrary authorization for AlwaysTrue DevX.
+        The triangular board stays <em>off-chain</em>; when the last king stands, an oracle
+        settles the pot and the platform takes rake. Built with <code>cardano-init</code>
+        + ContractsLibrary for AlwaysTrue DevX.
       </p>
+      <div class="row">
+        <button id="full-demo" ${state.demoRunning ? 'disabled' : ''}>▶ Run full demo</button>
+        <span class="note">Open → Deposit×3 → board plies → Settle + rake</span>
+      </div>
     </header>
-
-    ${renderLivePanel()}
 
     <div class="flow">
       ${steps
@@ -249,46 +351,78 @@ function render() {
         .join('')}
     </div>
 
-    <div class="grid">
-      ${SEAT_LABELS.map(
-        (name, i) => `
-        <div class="card ${['wei', 'shu', 'wu'][i]}">
-          <div class="house">${name}</div>
-          <h3>Seat ${i}</h3>
-          <div class="meta">stake 5 ADA<br/>${
-            state.deposited[i]
-              ? '<span class="badge ok">LOCKED</span>'
-              : '<span class="badge">waiting</span>'
-          }${state.winner === i ? ' <span class="badge ok">WINNER</span>' : ''}</div>
-          <button ${state.deposited[i] || state.winner != null ? 'disabled' : ''} data-dep="${i}">Deposit</button>
-        </div>`,
-      ).join('')}
+    <div class="stage">
+      <div class="stage-board">
+        ${renderBoardSvg({
+          pieces: B.pieces,
+          eliminated: B.eliminated,
+          lastId: B.lastId,
+          checked: B.checked,
+          overlay: B.overlay,
+          locked: lockedEscrow && !B.overlay,
+        })}
+        <p class="note board-caption">
+          Off-chain three-camp board (display only · same visual language as Solana AI Tavern).
+          Escrow never trusts these moves — only seat deposits + oracle settle.
+        </p>
+      </div>
+      <div class="stage-side">
+        <div class="grid seats">
+          ${SEAT_LABELS.map(
+            (name, i) => `
+            <div class="card ${['wei', 'shu', 'wu'][i]} ${B.eliminated[i] ? 'elim' : ''}">
+              <div class="house">${name}</div>
+              <h3>Seat ${i}</h3>
+              <div class="meta">stake 5 ADA<br/>${
+                state.deposited[i]
+                  ? '<span class="badge ok">LOCKED</span>'
+                  : '<span class="badge">waiting</span>'
+              }${B.eliminated[i] ? ' <span class="badge">OUT</span>' : ''}
+              ${state.winner === i ? ' <span class="badge ok">WINNER</span>' : ''}</div>
+              <button ${
+                state.deposited[i] || state.winner != null || state.demoRunning ? 'disabled' : ''
+              } data-dep="${i}">Deposit</button>
+            </div>`,
+          ).join('')}
+        </div>
+
+        <section class="panel">
+          <h2>Table controls</h2>
+          <div class="row">
+            <button id="open" ${state.demoRunning ? 'disabled' : ''}>Open table</button>
+            <button class="ghost" id="play-board" ${
+              state.deposited.every(Boolean) && state.winner == null && !state.demoRunning
+                ? ''
+                : 'disabled'
+            }>Play board plies</button>
+            <button id="settle" ${
+              state.winner != null && state.step !== 'done' && !state.demoRunning ? '' : 'disabled'
+            }>Settle + rake</button>
+          </div>
+          <p class="note">Pot ${pot()} lovelace · fee ${fee} · winner payout ${
+            pot() - fee
+          } · phase <strong>${p}</strong></p>
+        </section>
+      </div>
     </div>
 
-    <section class="panel">
-      <h2>Table controls (flow demo)</h2>
-      <div class="row">
-        <button id="open">Open table</button>
-        <button class="ghost" id="sim" ${
-          state.deposited.every(Boolean) && state.winner == null ? '' : 'disabled'
-        }>Simulate endgame (Wei wins)</button>
-        <button id="settle" ${
-          state.winner != null && state.step !== 'done' ? '' : 'disabled'
-        }>Settle + rake</button>
-      </div>
-      <p class="note">Pot ${pot()} lovelace · fee ${fee} · winner payout ${
-        pot() - fee
-      } · phase <strong>${p}</strong></p>
-    </section>
+    ${renderLivePanel()}
 
     <section class="panel">
       <h2>Event log</h2>
-      <pre>${state.log.join('\n') || 'Connect preprod or open a table to begin.'}</pre>
+      <pre>${state.log.join('\n') || 'Run full demo, or open a table to begin.'}</pre>
     </section>
   </main>`
 
+  document.getElementById('full-demo')?.addEventListener('click', () => runFullDemo())
   document.getElementById('open')?.addEventListener('click', openTable)
-  document.getElementById('sim')?.addEventListener('click', simulateEndgame)
+  document.getElementById('play-board')?.addEventListener('click', () => {
+    state.demoRunning = true
+    playBoardDemo().finally(() => {
+      state.demoRunning = false
+      render()
+    })
+  })
   document.getElementById('settle')?.addEventListener('click', settle)
   document.getElementById('connect')?.addEventListener('click', () => {
     state.providerBase = document.getElementById('prov-base')?.value?.trim() || DEFAULT_BASE

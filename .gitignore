@@ -30,3 +30,8 @@ frontend/dist/
 logs/
 yaci-cli.history
 *.log
+
+.env
+.env.local
+
+.keys/

@@ -2,7 +2,9 @@
 
 Three houses lock ADA into a desk escrow: **Stark · Lannister · Targaryen**. The Ice & Fire board stays **off-chain**. When a house falls, an oracle settles the pot on Cardano; the platform takes a **per-table rake**.
 
-![DeskEscrow full-flow demo](docs/assets/desk-escrow-board.jpg)
+<video src="https://github.com/rectinajh/counselors-table-desk-escrow/raw/main/docs/assets/desk-escrow-demo.mp4" controls playsinline width="100%" poster="docs/assets/desk-escrow-board.jpg">
+  <a href="docs/assets/desk-escrow-demo.mp4">Watch demo video (~2 min)</a>
+</video>
 
 | | |
 |---|---|
@@ -14,7 +16,6 @@ Three houses lock ADA into a desk escrow: **Stark · Lannister · Targaryen**. T
 | Spec | [`spec/desk-escrow.md`](spec/desk-escrow.md) |
 | Pitch | [`docs/pitch.pdf`](docs/pitch.pdf) |
 | Evidence | [`docs/preprod-evidence.json`](docs/preprod-evidence.json) |
-| Demo video | [`docs/assets/desk-escrow-demo.mp4`](docs/assets/desk-escrow-demo.mp4) |
 
 ## How it works
 

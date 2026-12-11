@@ -1,0 +1,34 @@
+{
+  "network": "preprod",
+  "protocol": "DeskEscrow",
+  "hackathon": "AlwaysTrue Cardano DevX Hackathon",
+  "script": {
+    "validator": "desk_escrow.desk_escrow.spend",
+    "language": "PlutusV3",
+    "scriptHash": "e94fbd16e32024967bbaa870243c60400372deaa409ae28616db1578",
+    "scriptAddress": "addr_test1wr55l0gkuvszf9nmh258qfpuvpqqxuk74fqf4c5xzmd327q6cutcs"
+  },
+  "params": {
+    "stakeLovelace": 5000000,
+    "feeBps": 250,
+    "seats": [
+      "Wei",
+      "Shu",
+      "Wu"
+    ]
+  },
+  "compose": {
+    "contractsLibrary": "input-output-hk/contracts-library-aiken@v0.2.0",
+    "used": [
+      "contracts_library/authorization.is_authorized"
+    ]
+  },
+  "transactions": {
+    "note": "Funded preprod wallets + Demeter key required to post live open/deposit/settle txs. Run scripts/preprod-demo.mjs after setting .env.",
+    "open": null,
+    "deposit": [],
+    "settle": null
+  },
+  "explorerHint": "https://preprod.cardanoscan.io/address/addr_test1wr55l0gkuvszf9nmh258qfpuvpqqxuk74fqf4c5xzmd327q6cutcs",
+  "refreshedAt": "2026-12-11T02:44:28.712Z"
+}

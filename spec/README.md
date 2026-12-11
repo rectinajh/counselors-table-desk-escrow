@@ -21,5 +21,5 @@ against: if the code and the spec disagree, one of them is wrong.
 
 ## Documents
 
-- [`giftcard.md`](giftcard.md): the gift-card example protocol shipped with the
-  generated project. Replace it with your own protocol's spec.
+- [`desk-escrow.md`](desk-escrow.md): **product** — three-seat table-fee escrow (Wei/Shu/Wu).
+- [`giftcard.md`](giftcard.md): gift-card example shipped by `cardano-init` (scaffold smoke tests).

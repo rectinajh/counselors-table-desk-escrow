@@ -1,0 +1,105 @@
+%PDF-1.4
+1 0 obj<< /Type /Catalog /Pages 2 0 R >>endobj
+2 0 obj<< /Type /Pages /Kids [3 0 R] /Count 1 >>endobj
+3 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>endobj
+4 0 obj<< /Length 1778 >>stream
+BT
+/F1 11 Tf
+50 750 Td
+(# Pitch ? Counselor's Table DeskEscrow \(Cardano\)) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(**AlwaysTrue Cardano DevX Hackathon ? Business phase**) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(## Problem) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Friend tables for three-player chess already exist. Money does not: when a house falls, players) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(## Product) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(```text) Tj
+0 -13 Td
+(Wei / Shu / Wu ??lock ADA??? DeskEscrow) Tj
+0 -13 Td
+(Off-chain board ??endgame??? oracle Settle) Tj
+0 -13 Td
+(Settle ??? winner pot ? platform fee_bps) Tj
+0 -13 Td
+(```) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(- Board / `legalMoves` stay off-chain \(existing game sites\).) Tj
+0 -13 Td
+(- Cardano holds deposits and settles once.) Tj
+0 -13 Td
+(- Platform earns **rake per table**.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(## Unit economics \(illustrative\)) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(| | |) Tj
+0 -13 Td
+(|--|--|) Tj
+0 -13 Td
+(| Stake / seat | 5 ADA |) Tj
+0 -13 Td
+(| Pot | 15 ADA |) Tj
+0 -13 Td
+(| Fee | 2.5% \(250 bps\) ? **0.375 ADA / table** |) Tj
+0 -13 Td
+(| 100 tables / day | **37.5 ADA / day** to the platform |) Tj
+0 -13 Td
+(| 1?000 tables / day | **375 ADA / day** |) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Tables scale with the off-chain game; escrow is a thin, reusable DeFi rail.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(## Why Cardano + this toolkit) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(- UTxO escrow fits ?lock then release? without an account-model mess.) Tj
+0 -13 Td
+(- Built from **cardano-init** \(Aiken + Mesh + Yaci\) and **ContractsLibrary** authorization for ) Tj
+0 -13 Td
+(- Preprod script: see `docs/preprod-evidence.json`.) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(## Ask) Tj
+0 -13 Td
+() Tj
+0 -13 Td
+(Ship DeskEscrow as the payments layer for Counselor's Table on Cardano; grow tables, keep the b) Tj
+ET
+endstream
+endobj
+5 0 obj<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000056 00000 n 
+0000000111 00000 n 
+0000000235 00000 n 
+0000002063 00000 n 
+trailer<< /Size 6 /Root 1 0 R >>
+startxref
+2131
+%%EOF

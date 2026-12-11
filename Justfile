@@ -33,6 +33,16 @@ test-integration:
     @echo '{{BOLD + CYAN}}▶ devnet · integration test · Yaci DevKit{{NORMAL}}'
     @just -f devnet/Justfile test
 
+# --- Frontend (Vite + Mesh demo) ---
+frontend:
+    @echo '{{BOLD + CYAN}}▶ frontend · Vite demo{{NORMAL}}'
+    @npm --prefix frontend install
+    @npm --prefix frontend run dev
+
+build-frontend:
+    @npm --prefix frontend install
+    @npm --prefix frontend run build
+
 # --- Aggregate tasks ---
 build: build-on-chain build-off-chain
     @echo '{{BOLD + GREEN}}✓ Build complete{{NORMAL}}'

@@ -1,9 +1,12 @@
 # Human steps — AlwaysTrue Cardano DevX
 
+> **Kickoff:** done (Google Form receipt).
+> **Next:** Final form by **2026-12-13 18:00 UTC** — paste repo URL + tip SHA + Pages URL from below / SUBMIT_PACK.
+
 Official: https://alwaystrue.io/hackathon  
 Rules: first commit = `cardano-init`; public repo created after **2026-12-10 12:00 UTC**; final form by **2026-12-13 18:00 UTC**.
 
-## 0. Kickoff (may be late)
+## 0. Kickoff ✅ (submitted)
 
 Kickoff window was **12/10 12:00–23:59 UTC**. If you missed it, send now:
 
@@ -83,6 +86,6 @@ Paste fields are also in [`docs/SUBMIT_PACK.md`](SUBMIT_PACK.md).
 
 ```text
 Repository URL: https://github.com/rectinajh/counselors-table-desk-escrow
-Final commit SHA: 06f633777f3a31fdbf892889f8bf1b61c6049e53
+Final commit SHA: 74325e70ade743478544c5cfbc268bac2a9efebc
 Hosted frontend: https://rectinajh.github.io/counselors-table-desk-escrow/
 ```

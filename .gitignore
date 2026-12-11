@@ -26,3 +26,7 @@ Thumbs.db
 
 .tools/
 frontend/dist/
+
+logs/
+yaci-cli.history
+*.log

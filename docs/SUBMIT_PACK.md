@@ -17,7 +17,7 @@ Three-seat **DeskEscrow** on Cardano: Wei/Shu/Wu lock ADA, off-chain board decid
 
 ```text
 Repository URL: https://github.com/rectinajh/counselors-table-desk-escrow
-Final commit SHA: <git rev-parse HEAD>
+Final commit SHA: abf28303f710ab1574b912ca0449e386e338ce3d
 Hosted frontend (optional): <Pages/Demeter URL if any>
 ```
 

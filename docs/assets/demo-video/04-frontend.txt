@@ -1,1 +1,1 @@
-One click runs the full demo: open the desk, three houses deposit five ADA each, the board plays a short match with English piece letters, then Settle pays the winner and the rake. Moves never hit the chain. The validator only trusts seat deposits and the oracle.
+One click runs the full path: open the desk, three houses deposit, the board plays a short match, then settle pays the winner and the rake. Moves never hit the chain. The validator only trusts seat deposits and the oracle.

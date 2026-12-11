@@ -1,1 +1,1 @@
-The repo starts from cardano-init — Aiken, Mesh J S, and Yaci. Desk Escrow adds eighteen unit tests, fourteen of them negative: double deposit, underpaid winner or fee, bad seat indices, early refund, and double satisfaction. Just build and just test stay green. Live evidence sits on Cardano preprod.
+The validator is hardened: single desk input blocks double satisfaction, and deposits require full collateral. Eighteen unit tests — fourteen negative — cover double deposit, underpaid payouts, bad seats, early refund, and closed settle. Live evidence is on Cardano preprod.

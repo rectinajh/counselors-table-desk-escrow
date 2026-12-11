@@ -1,1 +1,1 @@
-Judges can paste a Demeter key, connect a CIP-thirty wallet on preprod, and sign real transactions. A solo judge table puts one wallet in every role — seats, oracle, and fee — so one person can run open, deposit three times, and settle. Cardanoscan links appear for every step. The same path works for three separate players.
+On preprod you can connect a CIP-thirty wallet and sign real transactions. A one-wallet demo puts every role in a single wallet — seats, oracle, and fee — so you can open, deposit three times, and settle alone. Cardanoscan links appear for every step.

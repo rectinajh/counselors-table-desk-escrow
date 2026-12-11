@@ -451,15 +451,15 @@ function renderWalletPanel() {
   const ada = (l) => (l == null ? '…' : `${(Number(l) / 1e6).toFixed(2)} tADA`)
   return `
     <section class="panel wallet">
-      <h2>Real preprod · sign with your wallet</h2>
+      <h2>Real preprod · CIP-30 wallet</h2>
       <p class="note">
-        <strong>Solo judge table:</strong> your CIP-30 wallet holds all three seats, the oracle and
-        the fee address, so one person can run the whole escrow. Each button below is a real
-        preprod transaction your wallet signs, checked by the same validator as a three-player table.
-        Needs the provider key above, a wallet on <strong>preprod</strong>, and about 20 tADA
+        <strong>One-wallet demo:</strong> your CIP-30 wallet plays all three seats, oracle, and
+        fee — so you can open, deposit×3, and settle yourself. Each step is a real preprod tx
+        checked by the same validator as a three-player table. Needs the provider key above, a
+        wallet on <strong>preprod</strong>, and about 20 tADA
         (<a class="link" target="_blank" rel="noreferrer"
           href="https://docs.cardano.org/cardano-testnets/tools/faucet">faucet</a>);
-        settle returns the pot to you, so the cost is only tx fees.
+        settle returns the pot, so you only pay fees.
       </p>
       <div class="row">
         <select id="wallet-choice" ${wallets.length ? '' : 'disabled'}>
@@ -539,16 +539,14 @@ function render() {
     <header>
       <h1>Counselor's Table · DeskEscrow</h1>
       <p>
-        In Westeros, three houses sit at one table:
+        Three houses lock ADA into one Cardano desk:
         <strong>Stark · Lannister · Targaryen</strong>.
-        The Ice &amp; Fire board stays <em>off-chain</em>. When a house falls, Cardano
-        DeskEscrow pays the pot — escrow instead of “trust me, send ADA”.
-        Built with <code>cardano-init</code> + ContractsLibrary for AlwaysTrue DevX
-        (same story as our Celo strip; money rail is ADA on preprod).
+        The Ice &amp; Fire board stays <em>off-chain</em>. When a house falls, the oracle
+        settles the pot on-chain — winner paid, platform rake taken, no “trust me, send ADA”.
       </p>
       <div class="row">
         <button id="full-demo" ${state.demoRunning ? 'disabled' : ''}>▶ Run full demo</button>
-        <span class="note">Open → Deposit×3 → board plies → Settle + rake</span>
+        <span class="note">Open → Deposit×3 → board → Settle + rake</span>
       </div>
     </header>
 
@@ -572,7 +570,7 @@ function render() {
           overlay: B.overlay,
           locked: lockedEscrow && !B.overlay,
         })}
-        <p class="piece-legend" title="Xiangqi pieces in English letters (Solana AI Tavern style)">
+        <p class="piece-legend" title="Piece letters">
           <span><b>K</b> King</span>
           <span><b>G</b> Guard</span>
           <span><b>B</b> Bishop</span>
@@ -582,8 +580,8 @@ function render() {
           <span><b>P</b> Pawn</span>
         </p>
         <p class="note board-caption">
-          Off-chain three-camp board (display only · same visual language as Solana AI Tavern).
-          Escrow never trusts these moves — only seat deposits + oracle settle.
+          Off-chain board for the match. Escrow never trusts these moves — only seat deposits
+          and the oracle settle.
         </p>
       </div>
       <div class="stage-side">

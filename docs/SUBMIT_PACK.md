@@ -22,6 +22,7 @@ Three-house **DeskEscrow** on Cardano: Stark / Lannister / Targaryen lock ADA; I
 | Script hash | `102e493a1e1fb3fdd026963e3be7390e80af41b3b4400250b47533d0` |
 | Frontend | `just frontend` → http://localhost:5177 (paste `VITE_DEMETER_API_KEY`) |
 | Hosted frontend | https://rectinajh.github.io/counselors-table-desk-escrow/ |
+| Release video | https://github.com/rectinajh/counselors-table-desk-escrow/releases/tag/demo-v1 |
 | Demo video | [`docs/assets/desk-escrow-demo.mp4`](assets/desk-escrow-demo.mp4) |
 | Board screenshot | [`docs/assets/desk-escrow-board.jpg`](assets/desk-escrow-board.jpg) |
 | Settle explorer | https://preprod.cardanoscan.io/transaction/cb0ae393c4dc935458a221659b4672c5340f2da8716c19d4020633813ae4c77c |
@@ -31,7 +32,7 @@ Three-house **DeskEscrow** on Cardano: Stark / Lannister / Targaryen lock ADA; I
 
 ```text
 Repository URL: https://github.com/rectinajh/counselors-table-desk-escrow
-Final commit SHA: 6f506e77a76edcd28c1478e8403e00fed5ab7213
+Final commit SHA: 4afb9f61f4c8dd958ab5786263d939e26fde1328
 Hosted frontend: https://rectinajh.github.io/counselors-table-desk-escrow/
 ```
 

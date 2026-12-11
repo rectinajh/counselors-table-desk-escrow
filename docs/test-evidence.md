@@ -33,4 +33,5 @@ Hardened validator redeployed:
 
 `off-chain/src/deskEscrow.integration.test.ts` is wired and gated on `INDEXER_URL`.
 `yaci-devkit` is installed; `devnet/scripts/devnet-test.sh` waits up to 900s for first-boot component downloads.
-On this network, downloading `yaci-store` (~130 MB from GitHub Releases) is often too slow for a single `just test` window. Preprod open→deposit×3→settle + CIP-30 solo table above is the live e2e evidence used for the submission.
+
+Local component cache (under `~/.yaci-cli/components/`) holds complete `yaci-store` n2c/all, ogmios, kupo, and yano. After first boot, `just test-integration` is green: smoke ✓ and off-chain **10/10** (DeskEscrow + GiftCard round-trips on the ephemeral Yaci cluster). Faucet topups are serialized/retried so parallel wallets do not collide. **Preprod** open→deposit×3→settle + CIP-30 solo table above remains the public live e2e evidence for submission.

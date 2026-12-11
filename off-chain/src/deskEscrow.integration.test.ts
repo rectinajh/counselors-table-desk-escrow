@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 
 import { hasBundledBlueprint } from "./contract.js";
 import { DeskEscrowContract, feeOf, type Seat } from "./deskEscrow.js";
-import { resolveNetwork } from "./node.js";
+import { resolveNetwork, topupOnDevnet } from "./node.js";
 
 // End-to-end DeskEscrow round-trip against a real local devnet (Yaci DevKit):
 // open → deposit (Stark, Lannister, Targaryen) → oracle settle.
@@ -79,8 +79,9 @@ async function fundedWallet(provider: YaciProvider): Promise<MeshWallet> {
   await wallet.init();
   const address = await wallet.getChangeAddress();
   // Yaci topup amounts are in ADA. Small UTxO doubles as collateral.
-  await provider.addressTopup(address, "10");
-  await provider.addressTopup(address, "200");
+  // Serialized + retried via topupOnDevnet (faucet UTxO is shared).
+  await topupOnDevnet(provider, address, "10");
+  await topupOnDevnet(provider, address, "200");
   await poll(
     () => provider.fetchAddressUTxOs(address),
     (utxos) => utxos.length >= 2,
@@ -101,13 +102,13 @@ async function signSubmit(
 (canRun ? describe : describe.skip)("DeskEscrow round-trip on a Yaci devnet", () => {
   it("opens a table, takes three deposits, settles winner + platform fee", async () => {
     const provider = new YaciProvider(indexerUrl, adminUrl);
-    const [stark, lannister, targaryen, oracle, owner] = await Promise.all([
-      fundedWallet(provider),
-      fundedWallet(provider),
-      fundedWallet(provider),
-      fundedWallet(provider),
-      fundedWallet(provider),
-    ]);
+    // Sequential funding — even with faucet mutex, five parallel wallets
+    // thrash the indexer for no gain on a local 1s-slot chain.
+    const stark = await fundedWallet(provider);
+    const lannister = await fundedWallet(provider);
+    const targaryen = await fundedWallet(provider);
+    const oracle = await fundedWallet(provider);
+    const owner = await fundedWallet(provider);
     const seatWallets = [stark, lannister, targaryen] as const;
     const seatAddresses = (await Promise.all(
       seatWallets.map((w) => w.getChangeAddress()),

@@ -198,15 +198,46 @@ export async function createGiftCardContractFromEnv(options: {
  * devnet's `just dev`.
  *
  * `ada` is the amount in **ADA** (Yaci's topup unit), not lovelace.
+ *
+ * Topups are serialized and retried: the faucet spends a shared UTxO, so
+ * parallel vitest files / Promise.all funding otherwise collide with
+ * "All inputs are spent".
  */
+let faucetQueue: Promise<void> = Promise.resolve();
+
 export async function topupOnDevnet(
   provider: ChainProvider,
   address: string,
   ada: string,
 ): Promise<boolean> {
-  if (provider instanceof YaciProvider) {
-    await provider.addressTopup(address, ada);
-    return true;
+  if (!(provider instanceof YaciProvider)) return false;
+
+  const run = async () => {
+    let lastErr: unknown;
+    for (let attempt = 0; attempt < 8; attempt++) {
+      try {
+        await provider.addressTopup(address, ada);
+        return;
+      } catch (err) {
+        lastErr = err;
+        await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+      }
+    }
+    throw lastErr instanceof Error
+      ? lastErr
+      : new Error(`faucet topup failed after retries: ${String(lastErr)}`);
+  };
+
+  const prev = faucetQueue;
+  let release!: () => void;
+  faucetQueue = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await prev;
+  try {
+    await run();
+  } finally {
+    release();
   }
-  return false;
+  return true;
 }

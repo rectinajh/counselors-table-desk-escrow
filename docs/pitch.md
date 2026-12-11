@@ -4,17 +4,17 @@
 
 ## Problem
 
-Friend tables for three-player chess already exist. Money does not: when a house falls, players argue about who pays whom. Putting the whole game on-chain is overkill. Putting **only the table stake** on-chain is enough.
+In Westeros, three houses sit at one Ice & Fire table: Stark, Lannister, Targaryen. Friend tables already play. Money does not: when a house falls, players argue about who pays whom. Putting the whole game on-chain is overkill. Putting **only the table stake** on-chain is enough — escrow instead of “trust me, send ADA”.
 
 ## Product
 
 ```text
-Wei / Shu / Wu ──lock ADA──► DeskEscrow
+Stark / Lannister / Targaryen ──lock ADA──► DeskEscrow
 Off-chain board ──endgame──► oracle Settle
 Settle ──► winner pot − platform fee_bps
 ```
 
-- Board / `legalMoves` stay off-chain (existing game sites).
+- Board / `legalMoves` stay off-chain (same story as our Celo Counselor's Table).
 - Cardano holds deposits and settles once.
 - Platform earns **rake per table**.
 - Live preprod: open → deposit×3 → settle + owner early-refund (see `docs/preprod-evidence.json`).
@@ -40,4 +40,4 @@ Tables scale with the off-chain game; escrow is a thin, reusable DeFi rail. Rais
 
 ## Ask
 
-Ship DeskEscrow as the payments layer for Counselor's Table on Cardano; grow tables, keep the board fun off-chain, take rake on-chain.
+Ship DeskEscrow as the Cardano payments layer for Counselor's Table; keep the Ice & Fire board fun off-chain; take rake on-chain. (Hire / Altana / ERC-8004 remain on the Celo strip.)

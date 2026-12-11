@@ -12,9 +12,9 @@
     "stakeLovelace": 5000000,
     "feeBps": 250,
     "seats": [
-      "Wei",
-      "Shu",
-      "Wu"
+      "Stark",
+      "Lannister",
+      "Targaryen"
     ]
   },
   "compose": {
@@ -41,7 +41,7 @@
   "explorerHint": "https://preprod.cardanoscan.io/address/addr_test1wzna7qflnrq2tcq6c3q94upvazwy2pex98lsrzql9efnvpsxv0nen",
   "refreshedAt": "2026-12-11T03:31:21.938Z",
   "settlement": {
-    "winner": "Wei",
+    "winner": "Stark",
     "potLovelace": "15000000",
     "feeLovelace": "375000",
     "winnerPayout": "14625000"

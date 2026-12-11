@@ -2,7 +2,7 @@
 
 ## Actors
 
-- **Seats** Wei (0), Shu (1), Wu (2): each deposits a fixed stake.
+- **Seats** Stark (0), Lannister (1), Targaryen (2): each deposits a fixed stake (Ice & Fire houses; same product story as the Celo DeskEscrow strip).
 - **Oracle**: attests the off-chain endgame (sole winner).
 - **Owner**: may refund an unfinished table before the deadline.
 - **Platform**: receives `fee_bps` of the pot on settle.

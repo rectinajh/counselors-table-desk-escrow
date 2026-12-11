@@ -2,7 +2,7 @@
 
 ## One-liner
 
-Three-seat **DeskEscrow** on Cardano: Wei/Shu/Wu lock ADA, off-chain board decides the winner, oracle settles the pot via ContractsLibrary `is_authorized`, platform takes a per-table rake.
+Three-house **DeskEscrow** on Cardano: Stark / Lannister / Targaryen lock ADA; Ice & Fire board stays off-chain; oracle settles the pot via ContractsLibrary `is_authorized`; platform takes a per-table rake. Same story as our Celo strip — money rail is ADA.
 
 ## Repo / demo
 

@@ -200,7 +200,7 @@ async function main() {
     },
   }
   evidence.settlement = {
-    winner: 'Wei',
+    winner: 'Stark',
     potLovelace: pot.toString(),
     feeLovelace: fee.toString(),
     winnerPayout: (pot - fee).toString(),

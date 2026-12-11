@@ -21,5 +21,5 @@ against: if the code and the spec disagree, one of them is wrong.
 
 ## Documents
 
-- [`desk-escrow.md`](desk-escrow.md): **product** — three-seat table-fee escrow (Wei/Shu/Wu).
+- [`desk-escrow.md`](desk-escrow.md): **product** — three-seat table-fee escrow (Stark / Lannister / Targaryen).
 - [`giftcard.md`](giftcard.md): gift-card example shipped by `cardano-init` (scaffold smoke tests).

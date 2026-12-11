@@ -24,10 +24,10 @@ import {
   LANGUAGE_VERSION,
 } from "./contract.js";
 
-/** Wei=0 · Shu=1 · Wu=2 */
+/** Stark=0 · Lannister=1 · Targaryen=2 (Ice & Fire houses; same seats as Celo strip) */
 export type Seat = 0 | 1 | 2;
 
-export const SEAT_LABELS = ["Wei", "Shu", "Wu"] as const;
+export const SEAT_LABELS = ["Stark", "Lannister", "Targaryen"] as const;
 
 export type DeskPhase = "Open" | "Seated" | "Closed";
 

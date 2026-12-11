@@ -1,5 +1,6 @@
 /**
- * DeskEscrow frontend — full flow demo with three-camp board + Live preprod.
+ * DeskEscrow frontend — Ice & Fire narrative (aligned with Celo strip)
+ * + full flow demo + Live preprod.
  */
 import {
   DEMO_PLIES,
@@ -9,7 +10,8 @@ import {
   SEAT as BOARD_SEAT,
 } from './board.js'
 
-const SEAT_LABELS = ['Wei', 'Shu', 'Wu']
+const SEAT_LABELS = ['Stark', 'Lannister', 'Targaryen']
+const SEAT_CSS = ['stark', 'lannister', 'targaryen']
 const STAKE = 5_000_000n
 const FEE_BPS = 250
 const SCRIPT_ADDRESS =
@@ -89,7 +91,7 @@ function openTable() {
   state.winner = null
   state.step = 'bet'
   resetBoard()
-  push('Opened table Wei/Shu/Wu · stake 5 ADA each · fee 2.5% · waiting deposits')
+  push('Opened table · Stark / Lannister / Targaryen · stake 5 ADA · fee 2.5%')
 }
 
 function deposit(seat) {
@@ -97,11 +99,11 @@ function deposit(seat) {
   if (state.deposited[seat]) return
   state.deposited[seat] = true
   const n = state.deposited.filter(Boolean).length
-  push(`${SEAT_LABELS[seat]} deposited 5 ADA (${n}/3)`)
+  push(`${SEAT_LABELS[seat]} deposits 5 ADA (${n}/3)`)
   if (n === 3) {
     state.step = 'live'
     state.board.overlay = 'ESCROW LOCKED'
-    push('All seats locked on Cardano · off-chain board may start')
+    push('All houses locked on Cardano · Ice & Fire board may start off-chain')
   }
   render()
 }
@@ -126,9 +128,6 @@ async function playBoardDemo() {
     applyBoardPly(ply)
     push(`Board · ${ply.msg}`)
     await sleep(900)
-    if (!state.demoRunning && state.step === 'live') {
-      /* manual play continues */
-    }
   }
 }
 
@@ -139,10 +138,10 @@ function settle() {
   state.step = 'done'
   state.board.overlay = `${BOARD_SEAT[state.winner]} wins · rake`
   push(
-    `Settle · winner ${SEAT_LABELS[state.winner]} receives ${payout} lovelace · platform fee ${fee} lovelace (${FEE_BPS} bps)`,
+    `Settle · ${SEAT_LABELS[state.winner]} receives ${payout} lovelace · platform fee ${fee} (${FEE_BPS} bps)`,
   )
   push('Oracle signs Settle { winner } — ContractsLibrary is_authorized(VerificationKey)')
-  push(`Live settle on preprod: https://preprod.cardanoscan.io/transaction/${EVIDENCE.settle}`)
+  push(`Live settle: https://preprod.cardanoscan.io/transaction/${EVIDENCE.settle}`)
 }
 
 /** One-click: open → deposit×3 → animated board → settle + rake. */
@@ -155,26 +154,26 @@ async function runFullDemo() {
   resetBoard()
   state.log = []
   render()
-  push('▶ Full demo · DeskEscrow + off-chain three-camp board')
+  push('▶ Full demo · who gets paid when a house falls?')
 
   state.step = 'bet'
-  push('1/5 Open table on Cardano (parking UTxO + datum)')
+  push('1/5 Open DeskEscrow on Cardano (parking UTxO + datum)')
   await sleep(500)
 
   for (let i = 0; i < 3; i++) {
     state.deposited[i] = true
-    push(`2/5 ${SEAT_LABELS[i]} Deposit { seat: ${i} } · +5 ADA locked`)
+    push(`2/5 House ${SEAT_LABELS[i]} locks 5 ADA · Deposit { seat: ${i} }`)
     render()
     await sleep(450)
   }
   state.step = 'live'
   state.board.overlay = 'ESCROW LOCKED'
-  push('3/5 Phase Seated · pot 15 ADA · board may play off-chain')
+  push('3/5 Phase Seated · pot 15 ADA · board stays off-chain')
   render()
   await sleep(700)
   state.board.overlay = null
 
-  push('4/5 Off-chain match (Wei / Shu / Wu) — not scored on-chain')
+  push('4/5 Ice & Fire match (Stark · Lannister · Targaryen) — moves never touch the chain')
   for (const ply of DEMO_PLIES) {
     applyBoardPly(ply)
     push(`   · ${ply.msg}`)
@@ -182,7 +181,7 @@ async function runFullDemo() {
   }
 
   settle()
-  push('5/5 On-chain settle + rake · see Live preprod evidence')
+  push('5/5 On-chain settle + rake · escrow instead of “trust me, send ADA”')
   state.demoRunning = false
   render()
 }
@@ -331,10 +330,12 @@ function render() {
     <header>
       <h1>Counselor's Table · DeskEscrow</h1>
       <p>
-        Three seats — <strong>Wei · Shu · Wu</strong> — lock ADA into a Cardano escrow.
-        The triangular board stays <em>off-chain</em>; when the last king stands, an oracle
-        settles the pot and the platform takes rake. Built with <code>cardano-init</code>
-        + ContractsLibrary for AlwaysTrue DevX.
+        In Westeros, three houses sit at one table:
+        <strong>Stark · Lannister · Targaryen</strong>.
+        The Ice &amp; Fire board stays <em>off-chain</em>. When a house falls, Cardano
+        DeskEscrow pays the pot — escrow instead of “trust me, send ADA”.
+        Built with <code>cardano-init</code> + ContractsLibrary for AlwaysTrue DevX
+        (same story as our Celo strip; money rail is ADA on preprod).
       </p>
       <div class="row">
         <button id="full-demo" ${state.demoRunning ? 'disabled' : ''}>▶ Run full demo</button>
@@ -362,15 +363,15 @@ function render() {
           locked: lockedEscrow && !B.overlay,
         })}
         <p class="note board-caption">
-          Off-chain three-camp board (display only · same visual language as Solana AI Tavern).
-          Escrow never trusts these moves — only seat deposits + oracle settle.
+          Off-chain three-house board (K/R/N/… letters). Escrow never trusts these moves —
+          only seat deposits + oracle settle. Fun board off-chain · money on Cardano.
         </p>
       </div>
       <div class="stage-side">
         <div class="grid seats">
           ${SEAT_LABELS.map(
             (name, i) => `
-            <div class="card ${['wei', 'shu', 'wu'][i]} ${B.eliminated[i] ? 'elim' : ''}">
+            <div class="card ${SEAT_CSS[i]} ${B.eliminated[i] ? 'elim' : ''}">
               <div class="house">${name}</div>
               <h3>Seat ${i}</h3>
               <div class="meta">stake 5 ADA<br/>${

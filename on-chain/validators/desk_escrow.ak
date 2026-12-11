@@ -1,4 +1,5 @@
-//// Three-seat table-fee escrow for Counselor's Table (Wei / Shu / Wu).
+//// Three-seat table-fee escrow for Counselor's Table
+//// (Stark / Lannister / Targaryen — Ice & Fire houses).
 ////
 //// Board stays off-chain. This validator only locks per-seat stake and
 //// releases the pot on an oracle-attested endgame, taking a platform fee.
@@ -20,7 +21,7 @@ use cardano/transaction.{
 use contracts_library/authorization.{is_authorized}
 use helpers.{mock_output_reference}
 
-/// Seat index: 0 = Wei, 1 = Shu, 2 = Wu.
+/// Seat index: 0 = Stark, 1 = Lannister, 2 = Targaryen.
 pub type Seat =
   Int
 

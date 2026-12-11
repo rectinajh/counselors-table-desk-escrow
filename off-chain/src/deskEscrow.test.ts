@@ -15,7 +15,7 @@ const bundled = hasBundledBlueprint();
 
 describe("DeskEscrow off-chain", () => {
   it("labels the three houses", () => {
-    expect(SEAT_LABELS).toEqual(["Wei", "Shu", "Wu"]);
+    expect(SEAT_LABELS).toEqual(["Stark", "Lannister", "Targaryen"]);
   });
 
   it("computes platform fee in bps", () => {

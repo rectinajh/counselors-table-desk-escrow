@@ -70,3 +70,6 @@ pre {
 }
 .note { color: var(--muted); font: 13px/1.45 system-ui, sans-serif; }
 .ok { color: var(--ok); }
+.err { color: #ff8f7a; font: 13px/1.45 system-ui, sans-serif; }
+.live input { width: 100%; }
+a.link { color: var(--shu); }

@@ -291,6 +291,8 @@ export class DeskEscrowContract {
     );
     return this.builder.build(
       [
+        // Owner early-refund path: required_signers → is_authorized(owner).
+        guard.pubKey({ keyHash: current.ownerPkh, label: "owner" }),
         spend.plutus({
           utxo: deskUtxo,
           script: { code: this.compiledCode, version: LANGUAGE_VERSION },

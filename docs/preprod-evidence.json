@@ -5,7 +5,7 @@
   "script": {
     "validator": "desk_escrow.desk_escrow.spend",
     "language": "PlutusV3",
-    "scriptHash": "e94fbd16e32024967bbaa870243c60400372deaa409ae28616db1578",
+    "scriptHash": "a7df013f98c0a5e01ac4405af02ce89c45072629ff01881f2e533606",
     "scriptAddress": "addr_test1wzna7qflnrq2tcq6c3q94upvazwy2pex98lsrzql9efnvpsxv0nen"
   },
   "params": {
@@ -33,8 +33,10 @@
     "settle": "89846164bde5117dc590e0f74662738d299f9b085fb040d08d15d0da6634d39f",
     "explorer": {
       "open": "https://preprod.cardanoscan.io/transaction/c173fc96dab1200bcbf06c1bf1ee8970651c17496117bbf381afb8c4c07774c2",
-      "settle": "https://preprod.cardanoscan.io/transaction/89846164bde5117dc590e0f74662738d299f9b085fb040d08d15d0da6634d39f"
-    }
+      "settle": "https://preprod.cardanoscan.io/transaction/89846164bde5117dc590e0f74662738d299f9b085fb040d08d15d0da6634d39f",
+      "refund": "https://preprod.cardanoscan.io/transaction/e3706f471f988ee51e90d66ec725ddab8788f50716c1e9279c285de3327e6d57"
+    },
+    "refund": "e3706f471f988ee51e90d66ec725ddab8788f50716c1e9279c285de3327e6d57"
   },
   "explorerHint": "https://preprod.cardanoscan.io/address/addr_test1wzna7qflnrq2tcq6c3q94upvazwy2pex98lsrzql9efnvpsxv0nen",
   "refreshedAt": "2026-12-11T03:31:21.938Z",
@@ -45,5 +47,5 @@
     "winnerPayout": "14625000"
   },
   "fundedAt": "2026-12-11T03:31:21.938Z",
-  "note": "Live DeskEscrow on preprod via Demeter Blockfrost port"
+  "note": "Live DeskEscrow on preprod: open\u2192deposit\u00d73\u2192settle + owner early-refund on a second desk"
 }

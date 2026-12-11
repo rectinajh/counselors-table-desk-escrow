@@ -320,6 +320,83 @@ test deposit_marks_seat() {
   desk_escrow.spend(Some(datum), Deposit { seat: 0 }, self, tx)
 }
 
+test deposit_without_seat_sig_fails() fail {
+  let self = mock_output_reference(0)
+  let datum = sample_datum((False, False, False), Open)
+  let script_addr = from_script(script_hash)
+  let own_in =
+    Input {
+      output_reference: self,
+      output: Output {
+        address: script_addr,
+        value: from_lovelace(2_000_000),
+        datum: InlineDatum(datum),
+        reference_script: None,
+      },
+    }
+  let next = DeskDatum { ..datum, deposited: (True, False, False), phase: Open }
+  let tx =
+    Transaction {
+      ..placeholder,
+      inputs: [own_in],
+      outputs: [script_out(script_addr, 7_000_000, next)],
+      extra_signatories: [],
+    }
+  desk_escrow.spend(Some(datum), Deposit { seat: 0 }, self, tx)
+}
+
+test deposit_underpays_lock_fails() fail {
+  let self = mock_output_reference(0)
+  let datum = sample_datum((False, False, False), Open)
+  let script_addr = from_script(script_hash)
+  let own_in =
+    Input {
+      output_reference: self,
+      output: Output {
+        address: script_addr,
+        value: from_lovelace(2_000_000),
+        datum: InlineDatum(datum),
+        reference_script: None,
+      },
+    }
+  let next = DeskDatum { ..datum, deposited: (True, False, False), phase: Open }
+  let tx =
+    Transaction {
+      ..placeholder,
+      inputs: [own_in],
+      // 2M + 5M stake expected; only continue with 2M
+      outputs: [script_out(script_addr, 2_000_000, next)],
+      extra_signatories: [pkh_a],
+    }
+  desk_escrow.spend(Some(datum), Deposit { seat: 0 }, self, tx)
+}
+
+test settle_while_open_fails() fail {
+  let self = mock_output_reference(0)
+  let datum = sample_datum((True, True, False), Open)
+  let script_addr = from_script(script_hash)
+  let pot = 10_000_000
+  let fee = 250_000
+  let own_in =
+    Input {
+      output_reference: self,
+      output: Output {
+        address: script_addr,
+        value: from_lovelace(pot),
+        datum: InlineDatum(datum),
+        reference_script: None,
+      },
+    }
+  let tx =
+    Transaction {
+      ..placeholder,
+      inputs: [own_in],
+      outputs: [out_to(pkh_a, pot - fee), out_to(pkh_fee, fee)],
+      extra_signatories: [pkh_oracle],
+    }
+  desk_escrow.spend(Some(datum), Settle { winner: 0 }, self, tx)
+}
+
 test settle_pays_winner_and_fee() {
   let self = mock_output_reference(0)
   let datum = sample_datum((True, True, True), Seated)

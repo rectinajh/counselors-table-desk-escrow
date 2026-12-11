@@ -6,13 +6,16 @@
 | | |
 |---|---|
 | Repo | https://github.com/rectinajh/counselors-table-desk-escrow |
+| Team | **Counselor's Table** — H Jiang ([@rectinajh](https://github.com/rectinajh), rectinajh@gmail.com) |
 | Scaffold | First commit = [`cardano-init`](https://github.com/input-output-hk/cardano-init) (Aiken + MeshJS + Yaci) |
 | Network | **preprod** (see `.env.example`) |
-| Script address | `addr_test1wr55l0gkuvszf9nmh258qfpuvpqqxuk74fqf4c5xzmd327q6cutcs` |
-| Script hash | `e94fbd16e32024967bbaa870243c60400372deaa409ae28616db1578` |
+| Script address | `addr_test1wzna7qflnrq2tcq6c3q94upvazwy2pex98lsrzql9efnvpsxv0nen` |
+| Script hash (payment credential) | `a7df013f98c0a5e01ac4405af02ce89c45072629ff01881f2e533606` |
+| Explorer | [script address](https://preprod.cardanoscan.io/address/addr_test1wzna7qflnrq2tcq6c3q94upvazwy2pex98lsrzql9efnvpsxv0nen) · [settle tx](https://preprod.cardanoscan.io/transaction/89846164bde5117dc590e0f74662738d299f9b085fb040d08d15d0da6634d39f) |
 | Pitch | [`docs/pitch.pdf`](docs/pitch.pdf) · [`docs/pitch.md`](docs/pitch.md) |
+| Live evidence | [`docs/preprod-evidence.json`](docs/preprod-evidence.json) |
 
-## Story (aligned with our Celo DeskEscrow)
+## Story
 
 Friend tables already play. Money fights start when a house falls. We do **not** put the rules engine on-chain. We put **only the table stake** on Cardano:
 
@@ -34,8 +37,8 @@ Settle ──► winner (3×stake − fee) + platform fee_bps
 - Aiken `desk_escrow` validator + unit tests (`aiken check`)
 - Compose **ContractsLibrary** `is_authorized` for oracle settle
 - Mesh off-chain builders + Vitest (`off-chain/src/deskEscrow.ts`)
-- Vite demo: open → deposit → simulate → settle+rake (`just frontend`)
-- Spec, pitch PDF, preprod script evidence
+- Vite frontend against **preprod** (`just frontend` + `VITE_DEMETER_API_KEY`)
+- Spec, pitch PDF, live open → deposit×3 → settle evidence on preprod
 
 **Pre-existing / not scored:** the gift-card example shipped by `cardano-init` (kept so `just test` stays green). Off-chain three-player rules live in a separate product — not copied into this repo as “new” code.
 
@@ -45,7 +48,10 @@ Settle ──► winner (3×stake − fee) + platform fee_bps
 # toolchain: aiken, just, node 22+
 just build
 just test          # on-chain + off-chain; Yaci e2e runs if yaci-devkit is installed
-just frontend      # http://localhost:5177
+cp .env.example .env
+# DEMETER_API_KEY=...          # Demeter Flexible / Blockfrost-compatible
+# Also for Vite: frontend/.env  →  VITE_DEMETER_API_KEY=...
+just frontend      # http://localhost:5177 — Live preprod panel + flow demo
 ```
 
 ```bash

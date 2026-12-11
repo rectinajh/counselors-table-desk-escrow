@@ -5,13 +5,22 @@ Rules: first commit = `cardano-init`; public repo created after **2026-12-10 12:
 
 ## 0. Kickoff (may be late)
 
-Kickoff window was **12/10 12:00–23:59 UTC**. If you missed it:
+Kickoff window was **12/10 12:00–23:59 UTC**. If you missed it, send now:
 
-1. Email **contact@alwaystrue.io** — ask to late-add kickoff with:
-   - team name
-   - every member name + email
-   - repo: https://github.com/rectinajh/counselors-table-desk-escrow
-2. Confirm each member registered individually on the site.
+**To:** contact@alwaystrue.io  
+**Subject:** Late kickoff — Counselor's Table DeskEscrow
+
+```text
+Please late-add our kickoff for AlwaysTrue Cardano DevX Hackathon.
+
+Team name: Counselor's Table
+Members:
+  - H Jiang <rectinajh@gmail.com> (https://github.com/rectinajh)
+Public repo: https://github.com/rectinajh/counselors-table-desk-escrow
+First commit: cardano-init (Aiken + MeshJS + Yaci)
+```
+
+Each member must also register individually on https://alwaystrue.io/hackathon.
 
 If kickoff was already filed, skip to Final.
 
@@ -57,9 +66,13 @@ node scripts/preprod-live.mjs   # open → deposit×3 → settle → docs/prepro
 
 ## 4. Final form (by 13 Dec 18:00 UTC)
 
+Open the Final form on https://alwaystrue.io/hackathon and paste:
+
 - Repository URL: `https://github.com/rectinajh/counselors-table-desk-escrow`
-- Final commit SHA: `git rev-parse HEAD`
-- Optional frontend: run `just frontend` or host `frontend/dist`
+- Final commit SHA: run `git rev-parse HEAD` in the public repo **after** the last push
+- Optional frontend: `https://rectinajh.github.io/counselors-table-desk-escrow/` (enable Pages → GitHub Actions once)
+
+Paste fields are also in [`docs/SUBMIT_PACK.md`](SUBMIT_PACK.md).
 
 ## 5. Business phase (14–15 Dec)
 

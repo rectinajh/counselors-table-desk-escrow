@@ -47,6 +47,7 @@ const state = {
     pieces: openingPieces(),
     eliminated: [false, false, false],
     lastId: null,
+    lastFrom: null,
     checked: [false, false, false],
     overlay: null,
   },
@@ -80,6 +81,7 @@ function resetBoard() {
     pieces: openingPieces(),
     eliminated: [false, false, false],
     lastId: null,
+    lastFrom: null,
     checked: [false, false, false],
     overlay: null,
   }
@@ -109,6 +111,12 @@ function deposit(seat) {
 }
 
 function applyBoardPly(ply) {
+  if (ply.move) {
+    const cur = state.board.pieces.find((p) => p.id === ply.move.id)
+    state.board.lastFrom = cur?.node ?? null
+  } else {
+    state.board.lastFrom = null
+  }
   state.board.pieces = applyPly(state.board.pieces, ply)
   if (ply.lastId) state.board.lastId = ply.lastId
   if (ply.eliminated) state.board.eliminated = ply.eliminated
@@ -358,13 +366,14 @@ function render() {
           pieces: B.pieces,
           eliminated: B.eliminated,
           lastId: B.lastId,
+          lastFrom: B.lastFrom,
           checked: B.checked,
           overlay: B.overlay,
           locked: lockedEscrow && !B.overlay,
         })}
         <p class="note board-caption">
-          Off-chain three-house board (K/R/N/… letters). Escrow never trusts these moves —
-          only seat deposits + oracle settle. Fun board off-chain · money on Cardano.
+          Off-chain three-camp board (display only · same visual language as Solana AI Tavern).
+          Escrow never trusts these moves — only seat deposits + oracle settle.
         </p>
       </div>
       <div class="stage-side">

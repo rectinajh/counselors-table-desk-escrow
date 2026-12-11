@@ -1,52 +1,59 @@
 /**
- * Off-chain three-camp board for Counselor's Table DeskEscrow.
- * Same Ice & Fire houses as the Celo strip: Stark · Lannister · Targaryen.
- * Pieces use chess letters (K/R/N/B/G/C/P). Display only — not a rules engine.
+ * Off-chain three-camp board — Solana AI Tavern visual language
+ * (BoardFace grid + wood pieces) with Ice & Fire houses.
  */
+import { OPT_CIRCLE_VB, OPT_CIRCLE_XY, OPT_PIECE_R, displayOf, phoneBoardView } from './optCircleDisplay.js'
+import { boardFaceMarkup } from './boardFace.js'
 
 export const SEAT = ['Stark', 'Lannister', 'Targaryen']
 export const COLORS = ['#6b8a9e', '#c4a35a', '#c22a2f']
+const FACE = 'Kaiti SC, STKaiti, KaiTi, Songti SC, Noto Serif SC, Georgia, serif'
+const R = OPT_PIECE_R * 1.08
 
-/** Opening tableau: kings + a few pieces per house. */
+/**
+ * Opening tableau on real display nodes (Stark top / Lannister SW / Targaryen SE).
+ * Chinese piece faces match Solana AI Tavern wood tokens.
+ */
 export function openingPieces() {
   return [
-    // Stark (top / North)
-    { id: 'sk', seat: 0, label: 'K', x: 0, y: -420 },
-    { id: 'sr', seat: 0, label: 'R', x: -120, y: -340 },
-    { id: 'sn', seat: 0, label: 'N', x: 120, y: -340 },
-    { id: 'sp', seat: 0, label: 'P', x: 0, y: -260 },
-    // Lannister (bottom-left / West)
-    { id: 'lk', seat: 1, label: 'K', x: -360, y: 280 },
-    { id: 'lr', seat: 1, label: 'R', x: -280, y: 180 },
-    { id: 'ln', seat: 1, label: 'N', x: -420, y: 160 },
-    { id: 'lp', seat: 1, label: 'P', x: -220, y: 220 },
-    // Targaryen (bottom-right / East)
-    { id: 'tk', seat: 2, label: 'K', x: 360, y: 280 },
-    { id: 'tr', seat: 2, label: 'R', x: 280, y: 180 },
-    { id: 'tn', seat: 2, label: 'N', x: 420, y: 160 },
-    { id: 'tp', seat: 2, label: 'P', x: 220, y: 220 },
+    // Stark (top)
+    { id: 'sk', seat: 0, label: '帅', node: 85 },
+    { id: 'sr', seat: 0, label: '车', node: 81 },
+    { id: 'sn', seat: 0, label: '马', node: 82 },
+    { id: 'sp', seat: 0, label: '兵', node: 76 },
+    // Lannister (bottom-left)
+    { id: 'lk', seat: 1, label: '将', node: 40 },
+    { id: 'lr', seat: 1, label: '车', node: 31 },
+    { id: 'ln', seat: 1, label: '马', node: 22 },
+    { id: 'lp', seat: 1, label: '卒', node: 33 },
+    // Targaryen (bottom-right)
+    { id: 'tk', seat: 2, label: '将', node: 130 },
+    { id: 'tr', seat: 2, label: '车', node: 121 },
+    { id: 'tn', seat: 2, label: '马', node: 112 },
+    { id: 'tp', seat: 2, label: '卒', node: 123 },
   ]
 }
 
+/** Scripted plies — mutate node ids (Solana-style last-move highlight). */
 export const DEMO_PLIES = [
   {
-    msg: 'Stark develops R · Winter is coming, but tempo first',
-    move: { id: 'sr', x: -40, y: -80 },
+    msg: 'Stark develops 车 · Winter is coming, but tempo first',
+    move: { id: 'sr', node: 67 },
     lastId: 'sr',
   },
   {
-    msg: 'Lannister answers N · a Lannister always pays their debts… in development',
-    move: { id: 'ln', x: -160, y: 40 },
+    msg: 'Lannister answers 马 · a Lannister always pays their debts… in development',
+    move: { id: 'ln', node: 14 },
     lastId: 'ln',
   },
   {
-    msg: 'Targaryen R files the open lane · Fire and Blood',
-    move: { id: 'tr', x: 40, y: -40 },
+    msg: 'Targaryen 车 files the open lane · Fire and Blood',
+    move: { id: 'tr', node: 104 },
     lastId: 'tr',
   },
   {
-    msg: 'Stark P advances · Lannister king feels the pressure',
-    move: { id: 'sp', x: -80, y: 60 },
+    msg: 'Stark 兵 advances · Lannister king feels the pressure',
+    move: { id: 'sp', node: 58 },
     lastId: 'sp',
     checked: [false, true, false],
   },
@@ -58,13 +65,13 @@ export const DEMO_PLIES = [
   },
   {
     msg: 'Targaryen counterattacks · Stark king holds the Wall',
-    move: { id: 'tn', x: 100, y: -100 },
+    move: { id: 'tn', node: 86 },
     lastId: 'tn',
     checked: [true, false, false],
   },
   {
-    msg: 'Stark R seals the file · House Targaryen eliminated',
-    move: { id: 'sr', x: 200, y: 200 },
+    msg: 'Stark 车 seals the file · House Targaryen eliminated',
+    move: { id: 'sr', node: 115 },
     lastId: 'sr',
     remove: ['tk', 'tr', 'tn', 'tp'],
     eliminated: [false, true, true],
@@ -86,80 +93,67 @@ export function applyPly(pieces, ply) {
   }
   if (ply.move) {
     const i = next.findIndex((p) => p.id === ply.move.id)
-    if (i >= 0) next[i] = { ...next[i], x: ply.move.x, y: ply.move.y }
+    if (i >= 0) next[i] = { ...next[i], node: ply.move.node }
   }
   return next
 }
-
-const R = 34
 
 export function renderBoardSvg({
   pieces,
   eliminated = [false, false, false],
   lastId = null,
+  lastFrom = null,
   checked = [false, false, false],
   overlay = null,
   locked = false,
 }) {
-  const rim = 560
+  const thick = Math.max(6.5, R * 0.28)
+  const lastPiece = lastId ? pieces.find((p) => p.id === lastId) : null
+  const lastTo = lastPiece?.node
+
+  const fromGlow =
+    lastFrom != null && OPT_CIRCLE_XY[lastFrom]
+      ? `<circle cx="${OPT_CIRCLE_XY[lastFrom][0]}" cy="${OPT_CIRCLE_XY[lastFrom][1]}" r="${R * 0.55}" fill="rgba(90,120,160,0.3)"/>`
+      : ''
+
+  const toGlow =
+    lastTo != null && OPT_CIRCLE_XY[lastTo]
+      ? `<circle cx="${OPT_CIRCLE_XY[lastTo][0]}" cy="${OPT_CIRCLE_XY[lastTo][1]}" r="${R * 0.4}" fill="rgba(196,163,90,0.22)"/>`
+      : ''
+
   const pieceNodes = pieces
     .map((p) => {
+      const [x, y] = displayOf(p.node)
       const ink = COLORS[p.seat]
-      const dim = eliminated[p.seat] ? 0.28 : 0.95
+      const dim = eliminated[p.seat] ? 0.3 : 0.95
       const moved = p.id === lastId
-      const kingCheck = checked[p.seat] && p.label === 'K'
+      const kingCheck = checked[p.seat] && (p.label === '帅' || p.label === '将')
       return `
-      <g class="ar-piece${moved ? ' moved' : ''}" transform="translate(${p.x} ${p.y})" opacity="${dim}">
+      <g class="ar-piece${moved ? ' moved' : ''}" transform="translate(${x} ${y})" opacity="${dim}">
         ${kingCheck ? `<circle r="${R + 12}" fill="none" stroke="#e0322d" stroke-width="5" class="check-ring"/>` : ''}
         ${moved ? `<circle r="${R + 7}" fill="none" stroke="${ink}" stroke-width="4"/>` : ''}
-        <circle cy="6" r="${R}" fill="url(#arSide)"/>
+        <g filter="url(#arShadow)">
+          <circle cy="${thick}" r="${R}" fill="url(#arSide)"/>
+        </g>
         <circle r="${R}" fill="url(#arWood)"/>
         <circle r="${R - 3}" fill="none" stroke="${ink}" stroke-width="3.2"/>
-        <text text-anchor="middle" dominant-baseline="central" y="1"
-          fill="${ink}" font-size="${R * 1.05}" font-weight="700"
-          font-family="Georgia, 'Times New Roman', serif">${p.label}</text>
+        <text text-anchor="middle" dominant-baseline="central" y="0.6"
+          fill="${ink}" font-size="${R * 1.1}" font-weight="700"
+          font-family="${FACE}">${p.label}</text>
       </g>`
     })
     .join('')
 
+  const view = phoneBoardView(OPT_CIRCLE_VB).join(' ')
+
   return `
   <div class="arena-board" role="img" aria-label="Three-house Stark Lannister Targaryen board">
     ${overlay ? `<div class="board-chip">${overlay}</div>` : ''}
-    ${locked ? `<div class="board-chip chip-lock">ESCROW LOCKED</div>` : ''}
-    <svg viewBox="${-rim - 80} ${-rim - 100} ${(rim + 80) * 2} ${(rim + 100) * 2}">
-      <defs>
-        <radialGradient id="boardPaper" cx="50%" cy="46%" r="62%">
-          <stop offset="0%" stop-color="#fffaf0"/>
-          <stop offset="55%" stop-color="#f3ebe0"/>
-          <stop offset="100%" stop-color="#e8dcc8"/>
-        </radialGradient>
-        <radialGradient id="arWood" cx="34%" cy="28%" r="74%">
-          <stop offset="0%" stop-color="#fffdf6"/>
-          <stop offset="30%" stop-color="#f7ebcf"/>
-          <stop offset="70%" stop-color="#e4c898"/>
-          <stop offset="100%" stop-color="#c9a66e"/>
-        </radialGradient>
-        <linearGradient id="arSide" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#b89562"/>
-          <stop offset="100%" stop-color="#4a3018"/>
-        </linearGradient>
-      </defs>
-      <circle cx="0" cy="0" r="${rim + 2}" fill="url(#boardPaper)"/>
-      <g fill="none" stroke="#cf3a72" stroke-width="3.2" opacity="0.9">
-        <circle cx="0" cy="0" r="${rim}" />
-        <path d="M 0 ${-rim} L 0 -40"/>
-        <path d="M ${-rim * 0.86} ${rim * 0.5} L -35 20"/>
-        <path d="M ${rim * 0.86} ${rim * 0.5} L 35 20"/>
-        <path d="M ${-rim * 0.7} ${-rim * 0.2} L ${rim * 0.7} ${-rim * 0.2}"/>
-        <path d="M ${-rim * 0.55} ${rim * 0.55} L ${rim * 0.55} ${rim * 0.55}"/>
-        <path d="M ${-rim * 0.4} ${-rim * 0.55} L ${-rim * 0.15} ${rim * 0.35}"/>
-        <path d="M ${rim * 0.4} ${-rim * 0.55} L ${rim * 0.15} ${rim * 0.35}"/>
-      </g>
-      <g font-family="Georgia, 'Times New Roman', serif" font-weight="700" text-anchor="middle">
-        <text x="0" y="${-rim - 36}" fill="${COLORS[0]}" font-size="34">STARK</text>
-        <text x="${-rim * 0.78}" y="${rim * 0.72}" fill="${COLORS[1]}" font-size="26">LANNISTER</text>
-        <text x="${rim * 0.78}" y="${rim * 0.72}" fill="${COLORS[2]}" font-size="26">TARGARYEN</text>
-      </g>
+    ${locked && !overlay ? `<div class="board-chip chip-lock">ESCROW LOCKED</div>` : ''}
+    <svg viewBox="${view}">
+      ${boardFaceMarkup()}
+      ${fromGlow}
+      ${toGlow}
       ${pieceNodes}
     </svg>
   </div>`

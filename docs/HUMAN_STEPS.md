@@ -77,3 +77,12 @@ Paste fields are also in [`docs/SUBMIT_PACK.md`](SUBMIT_PACK.md).
 ## 5. Business phase (14–15 Dec)
 
 `docs/pitch.pdf` (or `docs/pitch.md`) shows per-table rake profitability. Shortlist may get a 20‑minute call; otherwise PDF in the final commit is enough.
+
+
+## Final form paste (tip)
+
+```text
+Repository URL: https://github.com/rectinajh/counselors-table-desk-escrow
+Final commit SHA: 06f633777f3a31fdbf892889f8bf1b61c6049e53
+Hosted frontend: https://rectinajh.github.io/counselors-table-desk-escrow/
+```

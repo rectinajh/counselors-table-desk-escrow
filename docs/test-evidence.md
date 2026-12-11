@@ -28,3 +28,9 @@ Hardened validator redeployed:
 ## Frontend
 
 `npm run build` green with Mesh 2.0.1 + node polyfills. Wallet panel is a lazy chunk so the simulated demo stays small.
+
+## Yaci devnet
+
+`off-chain/src/deskEscrow.integration.test.ts` is wired and gated on `INDEXER_URL`.
+`yaci-devkit` is installed; `devnet/scripts/devnet-test.sh` waits up to 900s for first-boot component downloads.
+On this network, downloading `yaci-store` (~130 MB from GitHub Releases) is often too slow for a single `just test` window. Preprod open→deposit×3→settle + CIP-30 solo table above is the live e2e evidence used for the submission.

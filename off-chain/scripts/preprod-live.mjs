@@ -36,19 +36,35 @@ async function lovelaceOf(wallet) {
   }
 }
 
+/** Mesh BuiltTx.submit() returns the BuiltTx itself (with .txHash), not a string. */
+function txHashOf(res) {
+  if (typeof res === 'string') return res
+  if (res?.txHash && typeof res.txHash === 'string') return res.txHash
+  throw new Error(`no txHash in submit result: ${typeof res}`)
+}
+
 async function waitTx(txHash, hint) {
-  console.log(`  submitted ${hint}: ${txHash}`)
-  for (let i = 0; i < 40; i++) {
+  const hash = txHashOf(txHash)
+  console.log(`  submitted ${hint}: ${hash}`)
+  for (let i = 0; i < 60; i++) {
     await new Promise((r) => setTimeout(r, 3000))
     try {
-      const u = await provider.fetchUTxOs(txHash)
+      const u = await provider.fetchUTxOs(hash)
       if (u?.length) return u
     } catch {
       /* not found yet */
     }
     process.stdout.write('.')
   }
-  throw new Error(`timeout waiting for ${txHash}`)
+  throw new Error(`timeout waiting for ${hash}`)
+}
+
+async function submitBuilt(built, hint) {
+  const signed = await built.sign()
+  const res = await signed.submit()
+  const hash = txHashOf(res)
+  await waitTx(hash, hint)
+  return hash
 }
 
 async function main() {
@@ -68,48 +84,80 @@ async function main() {
   const ownerAddress = feeAddress
 
   console.log('Balances (lovelace):')
-  for (const [name, w] of [
-    ['wei', wei],
-    ['shu', shu],
-    ['wu', wu],
-    ['oracle', oracle],
-    ['owner', owner],
+  for (const [name, w, min] of [
+    ['wei', wei, 8_000_000n],
+    ['shu', shu, 8_000_000n],
+    ['wu', wu, 8_000_000n],
+    ['oracle', oracle, 5_000_000n],
+    ['owner', owner, 5_000_000n],
   ]) {
     const L = await lovelaceOf(w)
     console.log(`  ${name.padEnd(7)} ${L}  ${await w.getChangeAddress()}`)
-    if (L < 20_000_000n) {
-      console.error(`\n${name} needs ≥20 ADA. Fund from faucet wallet, then re-run.`)
+    if (L < min) {
+      console.error(`\n${name} needs ≥${min} lovelace. Fund then re-run.`)
       process.exit(2)
     }
   }
 
   const stake = 5_000_000n
   const feeBps = 250
-  const deadlineMs = Date.now() + 7 * 24 * 3600 * 1000
 
-  // Open with owner as payer
   const desk = new DeskEscrowContract({ provider, network, wallet: owner })
   console.log('\nScript', desk.scriptAddress())
 
-  const { built: openBuilt, datum } = await desk.openTable({
-    tableId: `desk-${Date.now()}`,
-    seatAddresses: seats,
-    stake,
-    feeBps,
-    feeAddress,
-    oracleAddress,
-    ownerAddress,
-    deadlineMs,
-    parkingLovelace: 3_000_000n,
-  })
-  const openSigned = await openBuilt.sign()
-  const openTx = await openSigned.submit()
-  await waitTx(openTx, 'open')
-  console.log('\n open ok')
+  let openTx = env.RESUME_OPEN_TX?.trim()
+  let current
+  let deskUtxo
 
-  let deskUtxo = await desk.getDeskUtxo(openTx)
-  if (!deskUtxo) throw new Error('desk utxo missing after open')
-  let current = datum
+  if (openTx) {
+    console.log('Resuming from open', openTx)
+    deskUtxo = await desk.getDeskUtxo(openTx)
+    if (!deskUtxo) throw new Error('desk utxo missing for RESUME_OPEN_TX')
+    // Reconstruct datum matching on-chain open (must match inline datum exactly).
+    const { stringToHex } = await import('@meshsdk/core')
+    const { pkhFromAddress } = await import('../dist/deskEscrow.js')
+    const tableId = env.RESUME_TABLE_ID?.trim()
+    const deadlineMs = Number(env.RESUME_DEADLINE_MS || 0)
+    if (!tableId || !deadlineMs) {
+      throw new Error('RESUME_OPEN_TX requires RESUME_TABLE_ID and RESUME_DEADLINE_MS')
+    }
+    current = {
+      tableIdHex: stringToHex(tableId),
+      seats: [
+        pkhFromAddress(seats[0]),
+        pkhFromAddress(seats[1]),
+        pkhFromAddress(seats[2]),
+      ],
+      stake,
+      feeBps,
+      feePkh: pkhFromAddress(feeAddress),
+      oraclePkh: pkhFromAddress(oracleAddress),
+      ownerPkh: pkhFromAddress(ownerAddress),
+      deadlineMs,
+      deposited: [false, false, false],
+      phase: 'Open',
+    }
+    console.log(' resume datum ready')
+  } else {
+    const deadlineMs = Date.now() + 7 * 24 * 3600 * 1000
+    const { built: openBuilt, datum } = await desk.openTable({
+      tableId: `desk-${Date.now()}`,
+      seatAddresses: seats,
+      stake,
+      feeBps,
+      feeAddress,
+      oracleAddress,
+      ownerAddress,
+      deadlineMs,
+      parkingLovelace: 3_000_000n,
+    })
+    openTx = await submitBuilt(openBuilt, 'open')
+    console.log('\n open ok')
+    deskUtxo = await desk.getDeskUtxo(openTx)
+    if (!deskUtxo) throw new Error('desk utxo missing after open')
+    current = datum
+  }
+
   const depositTxs = []
 
   for (const [seat, wallet, name] of [
@@ -119,26 +167,21 @@ async function main() {
   ]) {
     const c = new DeskEscrowContract({ provider, network, wallet })
     const { built, datum: next } = await c.deposit(deskUtxo, current, seat)
-    const signed = await built.sign()
-    // seat must also sign — MeshWallet.sign should include required if same wallet is seat
-    const txHash = await signed.submit()
+    const txHash = await submitBuilt(built, `deposit-${name}`)
     depositTxs.push(txHash)
-    await waitTx(txHash, `deposit-${name}`)
     deskUtxo = await c.getDeskUtxo(txHash)
+    if (!deskUtxo) throw new Error(`desk utxo missing after deposit-${name}`)
     current = next
     console.log(`\n deposit ${name} ok → phase ${current.phase}`)
   }
 
-  // Settle as oracle (oracle must sign; owner pays fees)
-  // Build with oracle wallet so oracle signature is present.
+  // Settle as oracle (oracle must sign; pays fees).
   const deskOracle = new DeskEscrowContract({ provider, network, wallet: oracle })
   const settleBuilt = await deskOracle.settle(deskUtxo, current, 0, {
     winnerAddress: seats[0],
     feeAddress,
   })
-  const settleSigned = await settleBuilt.sign()
-  const settleTx = await settleSigned.submit()
-  await waitTx(settleTx, 'settle')
+  const settleTx = await submitBuilt(settleBuilt, 'settle')
   console.log('\n settle ok')
 
   const pot = stake * 3n

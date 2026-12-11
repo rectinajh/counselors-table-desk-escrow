@@ -6,6 +6,7 @@ import {
   mConStr0,
   mConStr1,
   mConStr2,
+  guard,
   output,
   resolvePaymentKeyHash,
   resolveScriptHash,
@@ -208,6 +209,8 @@ export class DeskEscrowContract {
     const locked = prev + current.stake;
     const built = await this.builder.build(
       [
+        // Seat must appear in required_signers → Plutus extra_signatories.
+        guard.pubKey({ keyHash: current.seats[seat], label: "seat" }),
         spend.plutus({
           utxo: deskUtxo,
           script: { code: this.compiledCode, version: LANGUAGE_VERSION },
@@ -236,6 +239,8 @@ export class DeskEscrowContract {
     const pot = current.stake * 3n;
     const fee = feeOf(pot, current.feeBps);
     const payout = pot - fee;
+    // Validator checks >= fee / >= payout; bump fee UTxO to protocol min-ADA.
+    const feeOut = fee > 0n && fee < 1_000_000n ? 1_000_000n : fee;
     const outs = [
       output({
         address: addresses.winnerAddress,
@@ -247,13 +252,15 @@ export class DeskEscrowContract {
       outs.push(
         output({
           address: addresses.feeAddress,
-          value: { lovelace: fee },
+          value: { lovelace: feeOut },
           label: "fee",
         }),
       );
     }
     return this.builder.build(
       [
+        // Oracle must appear in required_signers for ContractsLibrary is_authorized.
+        guard.pubKey({ keyHash: current.oraclePkh, label: "oracle" }),
         spend.plutus({
           utxo: deskUtxo,
           script: { code: this.compiledCode, version: LANGUAGE_VERSION },

@@ -32,11 +32,11 @@ Three-house **DeskEscrow** on Cardano: Stark / Lannister / Targaryen lock ADA; I
 
 ```text
 Repository URL: https://github.com/rectinajh/counselors-table-desk-escrow
-Final commit SHA: ab3ab5ff17e33c76f85433c7bc569326b863d1c9
+Final commit SHA: d57a8d9a342028fdfd1115ef7856e22a97914f64
 Hosted frontend: https://rectinajh.github.io/counselors-table-desk-escrow/
 ```
 
-> Tip at write time was `94878d5a5089e933d6b8bedeb9c714b9796930ca`. After any later push, re-run `git rev-parse HEAD` on the public repo and paste **that** SHA instead.
+> Tip at write time was `d57a8d9a342028fdfd1115ef7856e22a97914f64`. After any later push, re-run `git rev-parse HEAD` on the public repo and paste **that** SHA instead.
 
 ## Short description (≤280)
 

@@ -20,6 +20,10 @@ const SCRIPT_HASH = '102e493a1e1fb3fdd026963e3be7390e80af41b3b4400250b47533d0'
 const DEFAULT_BASE =
   import.meta.env.VITE_BLOCKFROST_URL ||
   'https://cardano-preprod.blockfrost-m1.dmtr.host'
+/** Hosted demo: chain reads/submits go through our nginx proxy (key stays on server). */
+const PROVIDER_PROXY =
+  import.meta.env.VITE_PROVIDER_PROXY === '1' ||
+  String(DEFAULT_BASE).includes('/desk-bf')
 const EVIDENCE = {
   open: '261608306478df33d1f7fc5b61d8319f9668b718938f6efd7dc3ee532fb50923',
   settle: 'cb0ae393c4dc935458a221659b4672c5340f2da8716c19d4020633813ae4c77c',
@@ -42,6 +46,8 @@ const state = {
   scriptAddress: SCRIPT_ADDRESS,
   providerKey: import.meta.env.VITE_DEMETER_API_KEY || '',
   providerBase: DEFAULT_BASE,
+  providerProxy: PROVIDER_PROXY,
+  showProviderAdvanced: !PROVIDER_PROXY,
   demoRunning: false,
   board: {
     pieces: openingPieces(),
@@ -127,6 +133,7 @@ function walletConnect() {
     const session = await wf.connectWallet(choice, {
       base: state.providerBase,
       key: state.providerKey.trim(),
+      proxy: state.providerProxy,
     })
     state.wallet.session = session
     state.wallet.address = session.address
@@ -316,17 +323,21 @@ async function runFullDemo() {
   render()
 }
 
+function providerReady() {
+  return state.providerProxy || !!state.providerKey.trim()
+}
+
 async function demeterFetch(path) {
+  if (!providerReady()) throw new Error('Paste a Demeter / Blockfrost project key first')
   const key = state.providerKey.trim()
-  if (!key) throw new Error('Paste a Demeter / Blockfrost project key first')
   const base = state.providerBase.replace(/\/$/, '')
   const url = `${base}/api/v0${path}`
-  const res = await fetch(url, {
-    headers: {
-      project_id: key,
-      'dmtr-api-key': key,
-    },
-  })
+  const headers = {}
+  if (key) {
+    headers.project_id = key
+    headers['dmtr-api-key'] = key
+  }
+  const res = await fetch(url, { headers })
   const text = await res.text()
   let body
   try {
@@ -350,9 +361,12 @@ async function connectPreprod() {
     try {
       const base = state.providerBase.replace(/\/$/, '')
       const key = state.providerKey.trim()
-      const h = await fetch(`${base}/health`, {
-        headers: { project_id: key, 'dmtr-api-key': key },
-      })
+      const headers = {}
+      if (key) {
+        headers.project_id = key
+        headers['dmtr-api-key'] = key
+      }
+      const h = await fetch(`${base}/health`, { headers })
       health = await h.json().catch(() => ({ ok: h.ok }))
     } catch {
       health = { probed: true }
@@ -393,15 +407,22 @@ function renderLivePanel() {
       const q = u.amount?.find((a) => a.unit === 'lovelace')?.quantity || '0'
       return s + BigInt(q)
     }, 0n) ?? null
+  const advanced = state.showProviderAdvanced
   return `
     <section class="panel live">
       <h2>Live preprod</h2>
       <p class="note">
-        Cardano <strong>preprod</strong> via Demeter / Blockfrost key
-        (<code>VITE_DEMETER_API_KEY</code> or paste). Signed txs:
-        <code>off-chain/scripts/preprod-live.mjs</code>.
+        ${
+          state.providerProxy
+            ? `Cardano <strong>preprod</strong> via server proxy — no project key in the browser.
+               <button type="button" class="linkish" id="toggle-provider">Custom provider…</button>`
+            : `Cardano <strong>preprod</strong> via Demeter / Blockfrost key
+               (<code>VITE_DEMETER_API_KEY</code> or paste).`
+        }
       </p>
-      <div class="row">
+      ${
+        advanced
+          ? `<div class="row">
         <input id="prov-base" style="flex:1;min-width:220px" value="${state.providerBase}"
           placeholder="Blockfrost base URL" />
       </div>
@@ -409,7 +430,11 @@ function renderLivePanel() {
         <input id="prov-key" style="flex:1;min-width:220px" type="password"
           value="${state.providerKey}" placeholder="project_id / dmtr-api-key" />
         <button id="connect">Connect preprod</button>
-      </div>
+      </div>`
+          : `<div class="row">
+        <button id="connect">${L.status === 'ok' ? 'Refresh chain' : 'Connect preprod'}</button>
+      </div>`
+      }
       <p class="note">
         Script <code>${SCRIPT_ADDRESS}</code><br/>
         Hash <code>${SCRIPT_HASH}</code>
@@ -433,7 +458,7 @@ function renderLivePanel() {
                  href="https://preprod.cardanoscan.io/address/${SCRIPT_ADDRESS}">Script</a>
              </p>`
           : L.status === 'loading'
-            ? `<p class="note">Querying Demeter…</p>`
+            ? `<p class="note">Querying preprod…</p>`
             : L.status === 'error'
               ? `<p class="err">${L.error}</p>`
               : `<p class="note">Not connected yet.</p>`
@@ -455,8 +480,9 @@ function renderWalletPanel() {
       <p class="note">
         <strong>One-wallet demo:</strong> your CIP-30 wallet plays all three seats, oracle, and
         fee — so you can open, deposit×3, and settle yourself. Each step is a real preprod tx
-        checked by the same validator as a three-player table. Needs the provider key above, a
-        wallet on <strong>preprod</strong>, and about 20 tADA
+        checked by the same validator as a three-player table.
+        ${state.providerProxy ? '' : 'Uses the provider settings below. '}
+        Switch the wallet to <strong>preprod</strong> and fund ~20 tADA
         (<a class="link" target="_blank" rel="noreferrer"
           href="https://docs.cardano.org/cardano-testnets/tools/faucet">faucet</a>);
         settle returns the pot, so you only pay fees.
@@ -624,9 +650,9 @@ function render() {
       </div>
     </div>
 
-    ${renderLivePanel()}
-
     ${renderWalletPanel()}
+
+    ${renderLivePanel()}
 
     <section class="panel">
       <h2>Event log</h2>
@@ -644,9 +670,18 @@ function render() {
     })
   })
   document.getElementById('settle')?.addEventListener('click', settle)
+  document.getElementById('toggle-provider')?.addEventListener('click', () => {
+    state.showProviderAdvanced = !state.showProviderAdvanced
+    render()
+  })
   document.getElementById('connect')?.addEventListener('click', () => {
-    state.providerBase = document.getElementById('prov-base')?.value?.trim() || DEFAULT_BASE
-    state.providerKey = document.getElementById('prov-key')?.value || ''
+    const baseEl = document.getElementById('prov-base')
+    const keyEl = document.getElementById('prov-key')
+    if (baseEl) state.providerBase = baseEl.value.trim() || DEFAULT_BASE
+    if (keyEl) {
+      state.providerKey = keyEl.value || ''
+      state.providerProxy = false
+    }
     connectPreprod()
   })
   app.querySelectorAll('[data-dep]').forEach((btn) => {
@@ -656,8 +691,13 @@ function render() {
     state.wallet.choice = e.target.value
   })
   document.getElementById('wallet-connect')?.addEventListener('click', () => {
-    state.providerBase = document.getElementById('prov-base')?.value?.trim() || DEFAULT_BASE
-    state.providerKey = document.getElementById('prov-key')?.value || ''
+    const baseEl = document.getElementById('prov-base')
+    const keyEl = document.getElementById('prov-key')
+    if (baseEl) state.providerBase = baseEl.value.trim() || DEFAULT_BASE
+    if (keyEl) {
+      state.providerKey = keyEl.value || ''
+      state.providerProxy = false
+    }
     walletConnect()
   })
   document.getElementById('wallet-open')?.addEventListener('click', walletOpen)
@@ -679,7 +719,7 @@ async function boot() {
     }
   }
   render()
-  if (state.providerKey) connectPreprod()
+  if (providerReady()) connectPreprod()
   // Wallet extensions inject window.cardano shortly after load.
   let walletPolls = 0
   const walletPoll = setInterval(() => {

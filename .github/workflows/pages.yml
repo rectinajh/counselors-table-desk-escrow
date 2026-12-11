@@ -35,9 +35,10 @@ jobs:
         env:
           # Project Pages path: /counselors-table-desk-escrow/
           VITE_BASE: /counselors-table-desk-escrow/
-          # Hosted demo: judges paste their own Demeter key in the UI.
-          VITE_DEMETER_API_KEY: ${{ secrets.VITE_DEMETER_API_KEY }}
-          VITE_BLOCKFROST_URL: https://cardano-preprod.blockfrost-m1.dmtr.host
+          # Browser talks to our Blockfrost proxy; Demeter key stays on the server.
+          VITE_PROVIDER_PROXY: '1'
+          VITE_BLOCKFROST_URL: https://wingoaaal.xyz/desk-bf
+          VITE_DEMETER_API_KEY: ''
       - uses: actions/upload-pages-artifact@v3
         with:
           path: frontend/dist

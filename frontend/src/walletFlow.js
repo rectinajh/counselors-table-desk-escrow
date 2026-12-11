@@ -14,11 +14,14 @@ export const WALLET_STAKE = 5_000_000n
 export const WALLET_FEE_BPS = 250
 const PARKING = 2_000_000n
 
-function demeterProvider(base, key) {
-  if (!key) throw new Error('Paste a Demeter / Blockfrost preprod key first')
+function demeterProvider(base, key, { proxy = false } = {}) {
+  // Proxy mode: nginx injects the real Demeter/Blockfrost key; browser never sees it.
+  if (!proxy && !key) throw new Error('Paste a Demeter / Blockfrost preprod key first')
   const p = new BlockfrostProvider(base.replace(/\/$/, ''))
-  p._axiosInstance.defaults.headers.common.project_id = key
-  p._axiosInstance.defaults.headers.common['dmtr-api-key'] = key
+  if (key) {
+    p._axiosInstance.defaults.headers.common.project_id = key
+    p._axiosInstance.defaults.headers.common['dmtr-api-key'] = key
+  }
   p._network = 'preprod'
   return p
 }
@@ -29,11 +32,11 @@ function txHashOf(built) {
   throw new Error('submit returned no tx hash')
 }
 
-export async function connectWallet(walletId, { base, key }) {
+export async function connectWallet(walletId, { base, key, proxy = false }) {
   const api = await window.cardano[walletId].enable()
   const networkId = await api.getNetworkId()
   if (networkId !== 0) throw new Error('Switch the wallet to a testnet (preprod) and reconnect')
-  const provider = demeterProvider(base, key)
+  const provider = demeterProvider(base, key, { proxy })
   const contract = new DeskEscrowContract({ provider, network: 'preprod', wallet: api })
   const address = await walletChangeAddress(api)
   return { api, provider, contract, address }

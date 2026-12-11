@@ -71,10 +71,10 @@ Click **▶ Run full demo** on the hosted frontend: Open → Deposit×3 → boar
 
 ## Try it on preprod with a wallet
 
-1. `just frontend` (or open the [hosted demo](https://rectinajh.github.io/counselors-table-desk-escrow/)).
-2. Paste a Demeter / Blockfrost **preprod** key into **Live preprod**.
+1. Open the [hosted demo](https://rectinajh.github.io/counselors-table-desk-escrow/) (or `just frontend` locally).
+2. Hosted Pages already proxies preprod — no project key to paste. Locally, set `VITE_DEMETER_API_KEY` or paste a Demeter / Blockfrost key.
 3. Install Lace or Eternl, switch it to **preprod**, fund ~20 tADA from the [faucet](https://docs.cardano.org/cardano-testnets/tools/faucet).
-4. In **Real preprod · sign with your wallet**: Connect → Open table → Deposit Stark / Lannister / Targaryen → Settle as oracle.
+4. In **Real preprod · CIP-30 wallet**: Connect → Open table → Deposit Stark / Lannister / Targaryen → Settle as oracle.
 
 That is a **solo judge table**: your wallet holds all three seats, the oracle and the fee address, so one person can run the whole escrow. The validator checks the same signatures it would for three different players. Every button submits a real transaction; Cardanoscan links appear in the panel.
 

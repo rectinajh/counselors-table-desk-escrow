@@ -1,1 +1,1 @@
-One click runs the full path: open the desk, three houses deposit, the board plays a short match, then settle pays the winner and the rake. Moves never hit the chain. The validator only trusts seat deposits and the oracle.
+Click Run full demo on the hosted GitHub Pages UI. One click opens the desk. Three houses deposit their stake. The Ice and Fire board plays a short match off-chain. Then settle pays the winner and the platform rake on Cardano. Moves never hit the chain. The validator only trusts seat deposits and the oracle signature.

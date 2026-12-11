@@ -42,3 +42,7 @@ yaci-cli.history
 # TTS intermediates
 *.aiff
 docs/pitch.html
+
+# Playwright scratch for demo re-render
+docs/assets/demo-video/full-demo-record/
+docs/assets/demo-video/record-full-demo.mjs

@@ -31,7 +31,7 @@ Three-house **DeskEscrow** on Cardano: Stark / Lannister / Targaryen lock ADA; I
 
 ```text
 Repository URL: https://github.com/rectinajh/counselors-table-desk-escrow
-Final commit SHA: ce3635ded43ce30ba9e5481da609e746251cbf1f
+Final commit SHA: 1961477c97854a9af8234a102d9a370197fffa00
 Hosted frontend: https://rectinajh.github.io/counselors-table-desk-escrow/
 ```
 

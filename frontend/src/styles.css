@@ -141,7 +141,25 @@ a.link { color: var(--gold); }
   background: rgba(40, 90, 60, 0.9);
   color: #b8ffd4;
 }
-.board-caption { margin: 10px 2px 0; }
+.piece-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 12px 2px 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(196, 163, 90, 0.28);
+  background: rgba(255, 248, 236, 0.05);
+  font: 12px/1.35 system-ui, sans-serif;
+  color: var(--muted);
+}
+.piece-legend b {
+  color: var(--gold);
+  font-weight: 700;
+  margin-right: 4px;
+  font-variant: small-caps;
+}
+.board-caption { margin: 8px 2px 0; }
 .ar-piece.moved {
   animation: land 0.35s ease-out;
 }

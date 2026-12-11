@@ -371,8 +371,17 @@ function render() {
           overlay: B.overlay,
           locked: lockedEscrow && !B.overlay,
         })}
+        <p class="piece-legend" title="Xiangqi pieces in English letters (Solana AI Tavern style)">
+          <span><b>K</b> King</span>
+          <span><b>G</b> Guard</span>
+          <span><b>B</b> Bishop</span>
+          <span><b>N</b> Knight</span>
+          <span><b>R</b> Rook</span>
+          <span><b>C</b> Cannon</span>
+          <span><b>P</b> Pawn</span>
+        </p>
         <p class="note board-caption">
-          Off-chain three-camp board (K/G/B/N/R/C/P · same visual language as Solana AI Tavern).
+          Off-chain three-camp board (display only · same visual language as Solana AI Tavern).
           Escrow never trusts these moves — only seat deposits + oracle settle.
         </p>
       </div>

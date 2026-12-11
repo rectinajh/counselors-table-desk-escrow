@@ -3,7 +3,7 @@
 Portal: https://alwaystrue.io/hackathon  
 Deadline: **2026-12-13 18:00 UTC** · only the Final-form SHA is judged.
 
-Self-score: [`JUDGE_REVIEW.md`](JUDGE_REVIEW.md) · Human checklist: [`HUMAN_STEPS.md`](HUMAN_STEPS.md)
+Security notes: [`SECURITY.md`](SECURITY.md) · Human checklist: [`HUMAN_STEPS.md`](HUMAN_STEPS.md)
 
 ---
 
@@ -18,19 +18,20 @@ Three-house **DeskEscrow** on Cardano: Stark / Lannister / Targaryen lock ADA; I
 | Repo | https://github.com/rectinajh/counselors-table-desk-escrow |
 | Team | Counselor's Table — H Jiang (@rectinajh) |
 | First commit | `cardano-init` scaffold (Aiken + MeshJS + Yaci) |
-| Script (preprod) | `addr_test1wzna7qflnrq2tcq6c3q94upvazwy2pex98lsrzql9efnvpsxv0nen` |
-| Script hash | `a7df013f98c0a5e01ac4405af02ce89c45072629ff01881f2e533606` |
+| Script (preprod) | `addr_test1wqy7cw72ptkk204lwvzx4h3xt45k4w6yqvds2wzcu0yds3g27sz8k` |
+| Script hash | `102e493a1e1fb3fdd026963e3be7390e80af41b3b4400250b47533d0` |
 | Frontend | `just frontend` → http://localhost:5177 (paste `VITE_DEMETER_API_KEY`) |
 | Hosted frontend | https://rectinajh.github.io/counselors-table-desk-escrow/ |
+| Demo video | [`docs/assets/desk-escrow-demo.mp4`](assets/desk-escrow-demo.mp4) |
 | Board screenshot | [`docs/assets/desk-escrow-board.jpg`](assets/desk-escrow-board.jpg) |
-| Settle explorer | https://preprod.cardanoscan.io/transaction/89846164bde5117dc590e0f74662738d299f9b085fb040d08d15d0da6634d39f |
-| Refund explorer | https://preprod.cardanoscan.io/transaction/e3706f471f988ee51e90d66ec725ddab8788f50716c1e9279c285de3327e6d57 |
+| Settle explorer | https://preprod.cardanoscan.io/transaction/cb0ae393c4dc935458a221659b4672c5340f2da8716c19d4020633813ae4c77c |
+| Refund explorer | https://preprod.cardanoscan.io/transaction/dc935489cc9af3b278af3f204e15403fb0f1ddb6ba1cc91ab22fa093e79ed3f8 |
 
 ## Final form fields (paste)
 
 ```text
 Repository URL: https://github.com/rectinajh/counselors-table-desk-escrow
-Final commit SHA: 3526d534b162bd6fe683dc084e5c46457b8cee5d
+Final commit SHA: 74325e70ade743478544c5cfbc268bac2a9efebc
 Hosted frontend: https://rectinajh.github.io/counselors-table-desk-escrow/
 ```
 
@@ -79,7 +80,7 @@ Live evidence: open → deposit×3 → settle + refund txs in `docs/preprod-evid
 - Aiken `desk_escrow` validator + positive/negative unit tests
 - Compose ContractsLibrary `authorization.is_authorized` for oracle settle (+ owner refund)
 - Mesh off-chain builders + Vitest + `preprod-live` / `preprod-refund` scripts
-- Vite frontend: Solana-parity three-camp board + full Open→Deposit×3→plies→Settle demo + Live preprod panel
+- Vite frontend: Solana-parity three-camp board + full Open→Deposit×3→plies→Settle demo + Live preprod panel + CIP-30 Real preprod wallet panel
 - Spec, pitch PDF, README (Background / Innovation / Solution + screenshot), live evidence JSON
 
 ## Explicitly not in scope

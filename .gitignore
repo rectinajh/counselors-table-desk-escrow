@@ -35,3 +35,10 @@ yaci-cli.history
 .env.local
 
 .keys/
+
+# Local-only browser test wallet (generated for recordings, holds a key)
+*.local.js
+
+# TTS intermediates
+*.aiff
+docs/pitch.html

@@ -5,8 +5,8 @@
   "script": {
     "validator": "desk_escrow.desk_escrow.spend",
     "language": "PlutusV3",
-    "scriptHash": "a7df013f98c0a5e01ac4405af02ce89c45072629ff01881f2e533606",
-    "scriptAddress": "addr_test1wzna7qflnrq2tcq6c3q94upvazwy2pex98lsrzql9efnvpsxv0nen"
+    "scriptHash": "102e493a1e1fb3fdd026963e3be7390e80af41b3b4400250b47533d0",
+    "scriptAddress": "addr_test1wqy7cw72ptkk204lwvzx4h3xt45k4w6yqvds2wzcu0yds3g27sz8k"
   },
   "params": {
     "stakeLovelace": 5000000,
@@ -24,28 +24,49 @@
     ]
   },
   "transactions": {
-    "open": "c173fc96dab1200bcbf06c1bf1ee8970651c17496117bbf381afb8c4c07774c2",
+    "open": "261608306478df33d1f7fc5b61d8319f9668b718938f6efd7dc3ee532fb50923",
     "deposit": [
-      "760e9db162704971f364fa66f7c913f44c88626ee033493cd1ba182bf410448f",
-      "925d2544b063d0faed424beb3cdaee46c28b7317a0a50a56fac3907b6ac93414",
-      "3cc58ff9427ba5e088fdeacbae72a988ad78104c5a0705266385d7caf718766c"
+      "6185149f0147b94d1ce854b0493b02ce62726fdf8236fedad0a25fe25f62a1ca",
+      "79a49c77ac004cf3a3c85f83936da4bbea55598e14caf49c31b13a3daf44a6ac",
+      "bb99856869fd17ec1ad4b5ef48c78082951bab9141a98168f98a4d52c72a8dbe"
     ],
-    "settle": "89846164bde5117dc590e0f74662738d299f9b085fb040d08d15d0da6634d39f",
+    "settle": "cb0ae393c4dc935458a221659b4672c5340f2da8716c19d4020633813ae4c77c",
     "explorer": {
-      "open": "https://preprod.cardanoscan.io/transaction/c173fc96dab1200bcbf06c1bf1ee8970651c17496117bbf381afb8c4c07774c2",
-      "settle": "https://preprod.cardanoscan.io/transaction/89846164bde5117dc590e0f74662738d299f9b085fb040d08d15d0da6634d39f",
-      "refund": "https://preprod.cardanoscan.io/transaction/e3706f471f988ee51e90d66ec725ddab8788f50716c1e9279c285de3327e6d57"
+      "open": "https://preprod.cardanoscan.io/transaction/261608306478df33d1f7fc5b61d8319f9668b718938f6efd7dc3ee532fb50923",
+      "settle": "https://preprod.cardanoscan.io/transaction/cb0ae393c4dc935458a221659b4672c5340f2da8716c19d4020633813ae4c77c",
+      "refund": "https://preprod.cardanoscan.io/transaction/dc935489cc9af3b278af3f204e15403fb0f1ddb6ba1cc91ab22fa093e79ed3f8"
     },
-    "refund": "e3706f471f988ee51e90d66ec725ddab8788f50716c1e9279c285de3327e6d57"
+    "refund": "dc935489cc9af3b278af3f204e15403fb0f1ddb6ba1cc91ab22fa093e79ed3f8",
+    "refundOpen": "90a2218baf915a430b71ba0e466e2b30a3616adf2d05f38895bfbd3ab2ba7583"
   },
-  "explorerHint": "https://preprod.cardanoscan.io/address/addr_test1wzna7qflnrq2tcq6c3q94upvazwy2pex98lsrzql9efnvpsxv0nen",
-  "refreshedAt": "2026-12-11T03:31:21.938Z",
+  "explorerHint": "https://preprod.cardanoscan.io/address/addr_test1wqy7cw72ptkk204lwvzx4h3xt45k4w6yqvds2wzcu0yds3g27sz8k",
+  "refreshedAt": "2026-12-11T14:22:12.748Z",
   "settlement": {
     "winner": "Stark",
     "potLovelace": "15000000",
     "feeLovelace": "375000",
     "winnerPayout": "14625000"
   },
-  "fundedAt": "2026-12-11T03:31:21.938Z",
-  "note": "Live DeskEscrow on preprod: open\u2192deposit\u00d73\u2192settle + owner early-refund on a second desk"
+  "fundedAt": "2026-12-11T14:13:32.562Z",
+  "note": "Live DeskEscrow on preprod (hardened validator: single desk input, collateral check on deposit): 3-wallet open→deposit×3→settle, owner early-refund on a second desk, and a CIP-30 solo table",
+  "cip30SoloTable": {
+    "note": "One wallet in every role, driven through a strict CIP-30 interface (same path as the frontend wallet panel)",
+    "wallet": "addr_test1qryekz4kelv3d3vf3edapk5tqpnypkjkdstsa287cqksn0a2t56hl6jac997r79d9vfzjtc84df7entg4cv03eq3sekq75hpjy",
+    "open": "fbb363e26a99dbc69c9a6c9bc7ea80bed26de1f4dfe9962d9cac0beb1031b4ec",
+    "deposit": [
+      "5ce69f445a090570ef42568e6645a7102e863aecaeae040176313cf4cbf1b7ac",
+      "6543b09d3546d1161169ad19d779d694a416d2583d8fffb0a267babad20f190e",
+      "c72cd315bf4c0d29a1061c7550c88b1fc34f38bc1d0ae4fa794636cae6726e15"
+    ],
+    "settle": "f366a822779fe6aaacfa02ed8ec30a0924b5558605d58a873788746c917e6917",
+    "explorer": "https://preprod.cardanoscan.io/transaction/f366a822779fe6aaacfa02ed8ec30a0924b5558605d58a873788746c917e6917",
+    "at": "2026-12-11T14:22:12.748Z"
+  },
+  "superseded": {
+    "note": "First deployment, before the double-satisfaction and under-collateralized-deposit fixes; no longer used",
+    "scriptAddress": "addr_test1wzna7qflnrq2tcq6c3q94upvazwy2pex98lsrzql9efnvpsxv0nen",
+    "scriptHash": "a7df013f98c0a5e01ac4405af02ce89c45072629ff01881f2e533606",
+    "settle": "89846164bde5117dc590e0f74662738d299f9b085fb040d08d15d0da6634d39f",
+    "refund": "e3706f471f988ee51e90d66ec725ddab8788f50716c1e9279c285de3327e6d57"
+  }
 }

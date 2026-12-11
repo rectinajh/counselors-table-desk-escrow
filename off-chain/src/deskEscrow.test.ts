@@ -1,3 +1,4 @@
+import { cst, TxWallet } from "@meshsdk/core";
 import { describe, expect, it } from "vitest";
 
 import { hasBundledBlueprint } from "./contract.js";
@@ -6,9 +7,11 @@ import {
   depositRedeemer,
   feeOf,
   getBundledDeskEscrowValidator,
+  pkhFromAddress,
   refundRedeemer,
   settleRedeemer,
   SEAT_LABELS,
+  walletChangeAddress,
 } from "./deskEscrow.js";
 
 const bundled = hasBundledBlueprint();
@@ -44,5 +47,17 @@ describe("DeskEscrow off-chain", () => {
     const addr = contract.scriptAddress();
     expect(addr.startsWith("addr_test")).toBe(true);
     expect(contract.scriptHash()).toMatch(/^[0-9a-f]{56}$/);
+  });
+
+  it("reads a bech32 change address from CIP-30 (hex) and Mesh (bech32) wallets", async () => {
+    const bech32 =
+      "addr_test1qz2fxv2umyhttkxyxp8x0dlpdt3k6cwng5pxj3jhsydzer3jcu5d8ps7zex2k2xt3uqxgjqnnj83ws8lhrn648jjxtwq2ytjqp";
+    const hex: string = cst.Address.fromBech32(bech32).toBytes();
+    const cip30 = { getChangeAddress: async () => hex } as unknown as TxWallet;
+    const mesh = { getChangeAddress: async () => bech32 } as unknown as TxWallet;
+    expect(hex.startsWith("addr")).toBe(false);
+    expect(await walletChangeAddress(cip30)).toBe(bech32);
+    expect(await walletChangeAddress(mesh)).toBe(bech32);
+    expect(pkhFromAddress(await walletChangeAddress(cip30))).toMatch(/^[0-9a-f]{56}$/);
   });
 });

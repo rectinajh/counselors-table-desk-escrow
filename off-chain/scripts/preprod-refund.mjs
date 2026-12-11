@@ -36,12 +36,6 @@ async function waitTx(hash) {
 }
 
 async function main() {
-  const openTx = env.RESUME_OPEN_TX?.trim()
-  const tableId = env.RESUME_TABLE_ID?.trim()
-  const deadlineMs = Number(env.RESUME_DEADLINE_MS || 0)
-  if (!openTx || !tableId || !deadlineMs) {
-    throw new Error('Need RESUME_OPEN_TX, RESUME_TABLE_ID, RESUME_DEADLINE_MS')
-  }
   const owner = new MeshWallet({
     networkId: 0,
     fetcher: provider,
@@ -54,6 +48,31 @@ async function main() {
     env.WU_ADDRESS,
   ]
   const desk = new DeskEscrowContract({ provider, network: 'preprod', wallet: owner })
+
+  let openTx = env.RESUME_OPEN_TX?.trim()
+  let tableId = env.RESUME_TABLE_ID?.trim()
+  let deadlineMs = Number(env.RESUME_DEADLINE_MS || 0)
+  if (!openTx) {
+    // No desk to resume: open a parking-only desk, then abort it as owner.
+    tableId = `refund-${Date.now()}`
+    deadlineMs = Date.now() + 7 * 24 * 3600 * 1000
+    const ownerAddress = await owner.getChangeAddress()
+    const { built: openBuilt } = await desk.openTable({
+      tableId,
+      seatAddresses: seats,
+      stake: 5_000_000n,
+      feeBps: 250,
+      feeAddress: ownerAddress,
+      oracleAddress: env.ORACLE_ADDRESS,
+      ownerAddress,
+      deadlineMs,
+    })
+    openTx = txHashOf(await (await openBuilt.sign()).submit())
+    await waitTx(openTx)
+    console.log('\nopened parking desk', openTx)
+  } else if (!tableId || !deadlineMs) {
+    throw new Error('RESUME_OPEN_TX needs RESUME_TABLE_ID and RESUME_DEADLINE_MS')
+  }
   const deskUtxo = await desk.getDeskUtxo(openTx)
   if (!deskUtxo) throw new Error('desk utxo missing')
   const feeAddress = await owner.getChangeAddress()

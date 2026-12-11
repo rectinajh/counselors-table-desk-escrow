@@ -12,9 +12,10 @@
 | Team | **Counselor's Table** — H Jiang ([@rectinajh](https://github.com/rectinajh), rectinajh@gmail.com) |
 | Scaffold | First commit = [`cardano-init`](https://github.com/input-output-hk/cardano-init) (Aiken + MeshJS + Yaci) |
 | Network | **preprod** (see `.env.example`) |
-| Script address | `addr_test1wzna7qflnrq2tcq6c3q94upvazwy2pex98lsrzql9efnvpsxv0nen` |
-| Script hash (payment credential) | `a7df013f98c0a5e01ac4405af02ce89c45072629ff01881f2e533606` |
-| Explorer | [script address](https://preprod.cardanoscan.io/address/addr_test1wzna7qflnrq2tcq6c3q94upvazwy2pex98lsrzql9efnvpsxv0nen) · [settle tx](https://preprod.cardanoscan.io/transaction/89846164bde5117dc590e0f74662738d299f9b085fb040d08d15d0da6634d39f) |
+| Script address | `addr_test1wqy7cw72ptkk204lwvzx4h3xt45k4w6yqvds2wzcu0yds3g27sz8k` |
+| Script hash (payment credential) | `102e493a1e1fb3fdd026963e3be7390e80af41b3b4400250b47533d0` |
+| Policy IDs | none (spend-only validator; the scaffold gift card is not deployed) |
+| Explorer | [script address](https://preprod.cardanoscan.io/address/addr_test1wqy7cw72ptkk204lwvzx4h3xt45k4w6yqvds2wzcu0yds3g27sz8k) · [settle tx](https://preprod.cardanoscan.io/transaction/cb0ae393c4dc935458a221659b4672c5340f2da8716c19d4020633813ae4c77c) |
 | Pitch | [`docs/pitch.pdf`](docs/pitch.pdf) · [`docs/pitch.md`](docs/pitch.md) |
 | Live evidence | [`docs/preprod-evidence.json`](docs/preprod-evidence.json) |
 | Hosted demo | https://rectinajh.github.io/counselors-table-desk-escrow/ |
@@ -56,16 +57,30 @@ Settle ──► winner (3×stake − fee) + platform fee_bps
 
 Click **▶ Run full demo** on the hosted frontend: Open → Deposit×3 → board plies → Settle + rake, then Connect preprod to read live UTxOs / settle height.
 
-## Built during this hackathon (score this)
+## What was built during the hackathon
 
-- Aiken `desk_escrow` validator + unit tests (`aiken check`)
-- Compose **ContractsLibrary** `is_authorized` for oracle settle
-- Mesh off-chain builders + Vitest (`off-chain/src/deskEscrow.ts`)
-- Vite frontend against **preprod** (`just frontend` + `VITE_DEMETER_API_KEY`)
-- Full-flow demo: three-house board + Open → Deposit×3 → plies → Settle+rake
-- Spec, pitch PDF, live open → deposit×3 → settle / refund evidence on preprod
+- Aiken `desk_escrow` validator with 18 unit tests, 14 of them negative (`aiken check`); see [`docs/SECURITY.md`](docs/SECURITY.md)
+- Composition of the **ContractsLibrary** `is_authorized` predicate for oracle settle and owner refund
+- MeshJS off-chain builders (`off-chain/src/deskEscrow.ts`), Vitest unit tests, and a Yaci devnet round-trip (`deskEscrow.integration.test.ts`)
+- Vite frontend on **preprod** (`just frontend`): simulated full demo, read-only chain view, and a CIP-30 wallet panel that signs real transactions
+- Spec, pitch PDF, and open → deposit×3 → settle / refund evidence on preprod
 
-**Pre-existing / not scored:** the gift-card example shipped by `cardano-init` (kept so `just test` stays green). Off-chain three-player rules live in a separate product — not copied into this repo as “new” code.
+**Came with the scaffold:** the gift-card example from `cardano-init` (`giftcard.ak`, `GiftCardContract`). It stays so the template's own tests keep running; it is **not deployed** and not part of DeskEscrow. The three-player board rules live in a separate product and are not copied into this repo.
+
+**Minting policies:** none. DeskEscrow is a spend-only validator, so there is no policy ID to list.
+
+## Try it on preprod with a wallet
+
+1. `just frontend` (or open the [hosted demo](https://rectinajh.github.io/counselors-table-desk-escrow/)).
+2. Paste a Demeter / Blockfrost **preprod** key into **Live preprod**.
+3. Install Lace or Eternl, switch it to **preprod**, fund ~20 tADA from the [faucet](https://docs.cardano.org/cardano-testnets/tools/faucet).
+4. In **Real preprod · sign with your wallet**: Connect → Open table → Deposit Stark / Lannister / Targaryen → Settle as oracle.
+
+That is a **solo judge table**: your wallet holds all three seats, the oracle and the fee address, so one person can run the whole escrow. The validator checks the same signatures it would for three different players. Every button submits a real transaction; Cardanoscan links appear in the panel.
+
+CLI equivalents (mnemonics only in gitignored `.env.local`): `off-chain/scripts/preprod-live.mjs` (three wallets), `preprod-cip30.mjs` (strict CIP-30 shim), `preprod-refund.mjs`.
+
+Demo video (~2 min, English): [`docs/assets/desk-escrow-demo.mp4`](docs/assets/desk-escrow-demo.mp4).
 
 ## Quick start
 
@@ -76,7 +91,7 @@ just test          # on-chain + off-chain; Yaci e2e runs if yaci-devkit is insta
 cp .env.example .env
 # DEMETER_API_KEY=...          # Demeter Flexible / Blockfrost-compatible
 # Also for Vite: VITE_DEMETER_API_KEY=...
-just frontend      # http://localhost:5177 — ▶ Run full demo
+just frontend      # http://localhost:5177 — ▶ Run full demo + wallet panel
 ```
 
 ## On-chain API (summary)
@@ -103,6 +118,6 @@ Escrow is still a [library candidate](https://github.com/input-output-hk/contrac
 
 ## Submit checklist
 
-See [`docs/HUMAN_STEPS.md`](docs/HUMAN_STEPS.md) · [`docs/SUBMIT_PACK.md`](docs/SUBMIT_PACK.md) · [`docs/JUDGE_REVIEW.md`](docs/JUDGE_REVIEW.md).
+See [`docs/HUMAN_STEPS.md`](docs/HUMAN_STEPS.md) · [`docs/SUBMIT_PACK.md`](docs/SUBMIT_PACK.md) · [`docs/SECURITY.md`](docs/SECURITY.md).
 
 Final form needs: this repo URL + **final commit SHA** by **2026-12-13 18:00 UTC**.

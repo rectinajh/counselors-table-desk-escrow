@@ -15,15 +15,15 @@ const SEAT_CSS = ['stark', 'lannister', 'targaryen']
 const STAKE = 5_000_000n
 const FEE_BPS = 250
 const SCRIPT_ADDRESS =
-  'addr_test1wzna7qflnrq2tcq6c3q94upvazwy2pex98lsrzql9efnvpsxv0nen'
-const SCRIPT_HASH = 'a7df013f98c0a5e01ac4405af02ce89c45072629ff01881f2e533606'
+  'addr_test1wqy7cw72ptkk204lwvzx4h3xt45k4w6yqvds2wzcu0yds3g27sz8k'
+const SCRIPT_HASH = '102e493a1e1fb3fdd026963e3be7390e80af41b3b4400250b47533d0'
 const DEFAULT_BASE =
   import.meta.env.VITE_BLOCKFROST_URL ||
   'https://cardano-preprod.blockfrost-m1.dmtr.host'
 const EVIDENCE = {
-  open: 'c173fc96dab1200bcbf06c1bf1ee8970651c17496117bbf381afb8c4c07774c2',
-  settle: '89846164bde5117dc590e0f74662738d299f9b085fb040d08d15d0da6634d39f',
-  refund: 'e3706f471f988ee51e90d66ec725ddab8788f50716c1e9279c285de3327e6d57',
+  open: '261608306478df33d1f7fc5b61d8319f9668b718938f6efd7dc3ee532fb50923',
+  settle: 'cb0ae393c4dc935458a221659b4672c5340f2da8716c19d4020633813ae4c77c',
+  refund: 'dc935489cc9af3b278af3f204e15403fb0f1ddb6ba1cc91ab22fa093e79ed3f8',
 }
 
 function feeOf(pot, feeBps) {
@@ -59,6 +59,128 @@ const state = {
     settleTx: null,
     error: null,
   },
+  wallet: {
+    choice: '',
+    session: null,
+    address: '',
+    lovelace: null,
+    desk: null,
+    txs: [],
+    busy: '',
+    error: null,
+  },
+}
+
+/** CIP-30 wallets injected into window.cardano (Lace, Eternl, Nami, …). */
+function installedWallets() {
+  const c = window.cardano
+  if (!c) return []
+  return Object.entries(c)
+    .filter(([, w]) => w && typeof w.enable === 'function' && w.apiVersion)
+    .map(([id, w]) => ({ id, name: w.name || id }))
+}
+
+let walletFlow = null
+async function loadWalletFlow() {
+  walletFlow ??= await import('./walletFlow.js')
+  return walletFlow
+}
+
+function cardanoscan(txHash) {
+  return `https://preprod.cardanoscan.io/transaction/${txHash}`
+}
+
+async function walletStep(label, run) {
+  const W = state.wallet
+  if (W.busy) return
+  W.busy = label
+  W.error = null
+  render()
+  try {
+    await run()
+  } catch (e) {
+    W.error = e?.info || e?.message || String(e)
+    push(`Wallet · ${label} failed: ${W.error}`)
+  } finally {
+    W.busy = ''
+    render()
+  }
+}
+
+function recordTx(label, txHash) {
+  state.wallet.txs.push({ label, txHash })
+  push(`Wallet · ${label} confirmed on preprod · ${cardanoscan(txHash)}`)
+}
+
+function waitingTick(label) {
+  return (i) => {
+    state.wallet.busy = `${label} · waiting for preprod block${'.'.repeat((i % 3) + 1)}`
+    render()
+  }
+}
+
+function walletConnect() {
+  return walletStep('Connecting wallet', async () => {
+    const wf = await loadWalletFlow()
+    const choice = state.wallet.choice || installedWallets()[0]?.id
+    if (!choice) throw new Error('No CIP-30 wallet found. Install Lace or Eternl and switch it to preprod.')
+    const session = await wf.connectWallet(choice, {
+      base: state.providerBase,
+      key: state.providerKey.trim(),
+    })
+    state.wallet.session = session
+    state.wallet.address = session.address
+    state.wallet.lovelace = await wf.walletLovelace(session).catch(() => null)
+    push(`Wallet · connected ${choice} · ${session.address.slice(0, 20)}…`)
+  })
+}
+
+function walletOpen() {
+  return walletStep('Open table', async () => {
+    const wf = await loadWalletFlow()
+    state.wallet.busy = 'Open table · sign in your wallet'
+    render()
+    const desk = await wf.openSoloTable(state.wallet.session, waitingTick('Open table'))
+    state.wallet.desk = desk
+    state.wallet.txs = []
+    state.deposited = [false, false, false]
+    state.winner = null
+    state.step = 'bet'
+    resetBoard()
+    recordTx('Open', desk.txHash)
+  })
+}
+
+function walletDeposit(seat) {
+  return walletStep(`Deposit ${SEAT_LABELS[seat]}`, async () => {
+    const wf = await loadWalletFlow()
+    state.wallet.busy = `Deposit ${SEAT_LABELS[seat]} · sign in your wallet`
+    render()
+    const W = state.wallet
+    W.desk = await wf.depositSeat(W.session, W.desk, seat, waitingTick(`Deposit ${SEAT_LABELS[seat]}`))
+    state.deposited[seat] = true
+    recordTx(`Deposit ${SEAT_LABELS[seat]}`, W.desk.txHash)
+    if (W.desk.datum.phase === 'Seated') {
+      state.step = 'live'
+      state.board.overlay = 'ESCROW LOCKED'
+      push('Wallet · desk is Seated on preprod · 15 ADA locked')
+    }
+  })
+}
+
+function walletSettle() {
+  return walletStep('Settle', async () => {
+    const wf = await loadWalletFlow()
+    if (state.winner == null) await playBoardDemo()
+    state.wallet.busy = 'Settle · sign as oracle in your wallet'
+    render()
+    const W = state.wallet
+    const { txHash } = await wf.settleTable(W.session, W.desk, state.winner ?? 0, waitingTick('Settle'))
+    W.desk = { ...W.desk, datum: { ...W.desk.datum, phase: 'Closed' } }
+    recordTx('Settle', txHash)
+    settle(txHash)
+    W.lovelace = await wf.walletLovelace(W.session).catch(() => W.lovelace)
+  })
 }
 
 function pot() {
@@ -139,7 +261,7 @@ async function playBoardDemo() {
   }
 }
 
-function settle() {
+function settle(settleTx = EVIDENCE.settle) {
   if (state.winner == null) return
   const fee = feeOf(pot(), FEE_BPS)
   const payout = pot() - fee
@@ -149,7 +271,7 @@ function settle() {
     `Settle · ${SEAT_LABELS[state.winner]} receives ${payout} lovelace · platform fee ${fee} (${FEE_BPS} bps)`,
   )
   push('Oracle signs Settle { winner } — ContractsLibrary is_authorized(VerificationKey)')
-  push(`Live settle: https://preprod.cardanoscan.io/transaction/${EVIDENCE.settle}`)
+  push(`Live settle: ${cardanoscan(settleTx)}`)
 }
 
 /** One-click: open → deposit×3 → animated board → settle + rake. */
@@ -319,6 +441,85 @@ function renderLivePanel() {
     </section>`
 }
 
+function renderWalletPanel() {
+  const W = state.wallet
+  const wallets = installedWallets()
+  const desk = W.desk
+  const phaseNow = desk?.datum.phase
+  const open = !!desk && phaseNow !== 'Closed'
+  const dis = (ok) => (ok && !W.busy ? '' : 'disabled')
+  const ada = (l) => (l == null ? '…' : `${(Number(l) / 1e6).toFixed(2)} tADA`)
+  return `
+    <section class="panel wallet">
+      <h2>Real preprod · sign with your wallet</h2>
+      <p class="note">
+        <strong>Solo judge table:</strong> your CIP-30 wallet holds all three seats, the oracle and
+        the fee address, so one person can run the whole escrow. Each button below is a real
+        preprod transaction your wallet signs, checked by the same validator as a three-player table.
+        Needs the provider key above, a wallet on <strong>preprod</strong>, and about 20 tADA
+        (<a class="link" target="_blank" rel="noreferrer"
+          href="https://docs.cardano.org/cardano-testnets/tools/faucet">faucet</a>);
+        settle returns the pot to you, so the cost is only tx fees.
+      </p>
+      <div class="row">
+        <select id="wallet-choice" ${wallets.length ? '' : 'disabled'}>
+          ${
+            wallets.length
+              ? wallets
+                  .map(
+                    (w) =>
+                      `<option value="${w.id}" ${W.choice === w.id ? 'selected' : ''}>${w.name}</option>`,
+                  )
+                  .join('')
+              : '<option>No CIP-30 wallet detected</option>'
+          }
+        </select>
+        <button id="wallet-connect" ${dis(wallets.length > 0)}>${
+          W.session ? 'Reconnect' : 'Connect wallet'
+        }</button>
+        ${
+          W.session
+            ? `<span class="note"><code>${W.address.slice(0, 18)}…${W.address.slice(-6)}</code> · ${ada(W.lovelace)}</span>`
+            : ''
+        }
+      </div>
+      <div class="row">
+        <button id="wallet-open" ${dis(W.session && !open)}>Open table · 5 ADA stake</button>
+        ${SEAT_LABELS.map(
+          (name, i) =>
+            `<button class="ghost" data-wdep="${i}" ${dis(
+              open && phaseNow === 'Open' && !desk.datum.deposited[i],
+            )}>Deposit ${name}</button>`,
+        ).join('')}
+        <button id="wallet-settle" ${dis(open && phaseNow === 'Seated')}>Settle as oracle</button>
+      </div>
+      <p class="note">${
+        W.busy
+          ? `⏳ ${W.busy}`
+          : desk
+            ? `Desk phase <strong>${phaseNow}</strong> · deposited ${
+                desk.datum.deposited.filter(Boolean).length
+              }/3`
+            : W.session
+              ? 'Connected. Open a table to start.'
+              : 'Not connected.'
+      }</p>
+      ${W.error ? `<p class="err">${W.error}</p>` : ''}
+      ${
+        W.txs.length
+          ? `<ol class="txs">${W.txs
+              .map(
+                (t) =>
+                  `<li>${t.label} · <a class="link" target="_blank" rel="noreferrer" href="${cardanoscan(
+                    t.txHash,
+                  )}">${t.txHash.slice(0, 16)}…</a></li>`,
+              )
+              .join('')}</ol>`
+          : ''
+      }
+    </section>`
+}
+
 function render() {
   const app = document.getElementById('app')
   const p = phase()
@@ -427,6 +628,8 @@ function render() {
 
     ${renderLivePanel()}
 
+    ${renderWalletPanel()}
+
     <section class="panel">
       <h2>Event log</h2>
       <pre>${state.log.join('\n') || 'Run full demo, or open a table to begin.'}</pre>
@@ -451,7 +654,41 @@ function render() {
   app.querySelectorAll('[data-dep]').forEach((btn) => {
     btn.addEventListener('click', () => deposit(Number(btn.getAttribute('data-dep'))))
   })
+  document.getElementById('wallet-choice')?.addEventListener('change', (e) => {
+    state.wallet.choice = e.target.value
+  })
+  document.getElementById('wallet-connect')?.addEventListener('click', () => {
+    state.providerBase = document.getElementById('prov-base')?.value?.trim() || DEFAULT_BASE
+    state.providerKey = document.getElementById('prov-key')?.value || ''
+    walletConnect()
+  })
+  document.getElementById('wallet-open')?.addEventListener('click', walletOpen)
+  document.getElementById('wallet-settle')?.addEventListener('click', walletSettle)
+  app.querySelectorAll('[data-wdep]').forEach((btn) => {
+    btn.addEventListener('click', () => walletDeposit(Number(btn.getAttribute('data-wdep'))))
+  })
 }
 
-render()
-if (state.providerKey) connectPreprod()
+async function boot() {
+  // Local only: `?tw=1` loads a gitignored CIP-30 shim (frontend/src/testWallet.local.js).
+  if (import.meta.env.DEV && new URLSearchParams(location.search).has('tw')) {
+    try {
+      const m = await import(/* @vite-ignore */ '/src/testWallet.local.js')
+      m.installTestWallet()
+      state.wallet.choice = 'testwallet'
+    } catch (e) {
+      console.warn('test wallet not loaded', e)
+    }
+  }
+  render()
+  if (state.providerKey) connectPreprod()
+  // Wallet extensions inject window.cardano shortly after load.
+  let walletPolls = 0
+  const walletPoll = setInterval(() => {
+    if (installedWallets().length || ++walletPolls > 10) {
+      clearInterval(walletPoll)
+      render()
+    }
+  }, 300)
+}
+boot()

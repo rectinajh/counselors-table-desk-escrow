@@ -155,6 +155,12 @@ fn own(tx: Transaction, self: OutputReference) -> (Input, Address) {
   (input, input.output.address)
 }
 
+/// Payout checks are per-address, so two desks spent together could share one
+/// payout (double satisfaction). Allow exactly one desk input per transaction.
+fn single_desk_input(inputs: List<Input>, self_addr: Address) -> Bool {
+  list.count(inputs, fn(i: Input) { i.output.address == self_addr }) == 1
+}
+
 validator desk_escrow {
   spend(
     datum_opt: Option<DeskDatum>,
@@ -165,6 +171,7 @@ validator desk_escrow {
     expect Some(datum) = datum_opt
     let (own_in, self_addr) = own(tx, self)
     let Transaction {
+      inputs,
       outputs,
       extra_signatories,
       validity_range,
@@ -172,12 +179,15 @@ validator desk_escrow {
       ..
     } = tx
     let locked = lovelace_of(own_in.output.value)
+    expect single_desk_input(inputs, self_addr)
 
     when redeemer is {
       Deposit { seat } -> {
         expect seat >= 0 && seat <= 2
         expect datum.phase == Open
         expect !deposited_at(datum, seat)
+        // Opening is unvalidated, so never deposit into an under-collateralized desk.
+        expect locked >= expected_locked(datum)
         expect list.has(extra_signatories, seat_pkh(datum, seat))
         // Continuing UTxO must hold previous lock + this seat's stake.
         expect Some(cont) = continuing_output(outputs, self_addr)
@@ -448,6 +458,170 @@ test settle_without_oracle_fails() fail {
       extra_signatories: [],
     }
   desk_escrow.spend(Some(datum), Settle { winner: 0 }, self, tx)
+}
+
+fn desk_in(self: OutputReference, lovelace: Int, d: DeskDatum) -> Input {
+  Input {
+    output_reference: self,
+    output: script_out(from_script(script_hash), lovelace, d),
+  }
+}
+
+fn settle_tx(own_in: Input, outputs: List<Output>) -> Transaction {
+  Transaction {
+    ..placeholder,
+    inputs: [own_in],
+    outputs: outputs,
+    extra_signatories: [pkh_oracle],
+  }
+}
+
+test deposit_twice_same_seat_fails() fail {
+  let self = mock_output_reference(0)
+  let datum = sample_datum((True, False, False), Open)
+  let next = DeskDatum { ..datum, deposited: (True, False, False) }
+  let tx =
+    Transaction {
+      ..placeholder,
+      inputs: [desk_in(self, 7_000_000, datum)],
+      outputs: [script_out(from_script(script_hash), 12_000_000, next)],
+      extra_signatories: [pkh_a],
+    }
+  desk_escrow.spend(Some(datum), Deposit { seat: 0 }, self, tx)
+}
+
+test deposit_seat_out_of_range_fails() fail {
+  let self = mock_output_reference(0)
+  let datum = sample_datum((False, False, False), Open)
+  let next = DeskDatum { ..datum, deposited: (False, False, True) }
+  let tx =
+    Transaction {
+      ..placeholder,
+      inputs: [desk_in(self, 2_000_000, datum)],
+      outputs: [script_out(from_script(script_hash), 7_000_000, next)],
+      extra_signatories: [pkh_c],
+    }
+  desk_escrow.spend(Some(datum), Deposit { seat: 3 }, self, tx)
+}
+
+test deposit_into_undercollateralized_desk_fails() fail {
+  // Desk opened claiming two seats paid, but only parking ADA is locked.
+  let self = mock_output_reference(0)
+  let datum = sample_datum((True, True, False), Open)
+  let next = DeskDatum { ..datum, deposited: (True, True, True), phase: Seated }
+  let tx =
+    Transaction {
+      ..placeholder,
+      inputs: [desk_in(self, 2_000_000, datum)],
+      outputs: [script_out(from_script(script_hash), 7_000_000, next)],
+      extra_signatories: [pkh_c],
+    }
+  desk_escrow.spend(Some(datum), Deposit { seat: 2 }, self, tx)
+}
+
+test settle_underpays_winner_fails() fail {
+  let self = mock_output_reference(0)
+  let datum = sample_datum((True, True, True), Seated)
+  let tx =
+    settle_tx(
+      desk_in(self, 15_000_000, datum),
+      [out_to(pkh_a, 14_000_000), out_to(pkh_fee, 375_000)],
+    )
+  desk_escrow.spend(Some(datum), Settle { winner: 0 }, self, tx)
+}
+
+test settle_underpays_fee_fails() fail {
+  let self = mock_output_reference(0)
+  let datum = sample_datum((True, True, True), Seated)
+  let tx =
+    settle_tx(
+      desk_in(self, 15_000_000, datum),
+      [out_to(pkh_a, 14_625_000), out_to(pkh_fee, 100_000)],
+    )
+  desk_escrow.spend(Some(datum), Settle { winner: 0 }, self, tx)
+}
+
+test settle_winner_out_of_range_fails() fail {
+  let self = mock_output_reference(0)
+  let datum = sample_datum((True, True, True), Seated)
+  let tx =
+    settle_tx(
+      desk_in(self, 15_000_000, datum),
+      [out_to(pkh_c, 14_625_000), out_to(pkh_fee, 375_000)],
+    )
+  desk_escrow.spend(Some(datum), Settle { winner: 3 }, self, tx)
+}
+
+test settle_closed_desk_fails() fail {
+  let self = mock_output_reference(0)
+  let datum = sample_datum((True, True, True), Closed)
+  let tx =
+    settle_tx(
+      desk_in(self, 15_000_000, datum),
+      [out_to(pkh_a, 14_625_000), out_to(pkh_fee, 375_000)],
+    )
+  desk_escrow.spend(Some(datum), Settle { winner: 0 }, self, tx)
+}
+
+test settle_two_desks_one_payout_fails() fail {
+  // Double satisfaction: two seated desks, one winner + fee output pair.
+  let self = mock_output_reference(0)
+  let other = mock_output_reference(1)
+  let datum = sample_datum((True, True, True), Seated)
+  let tx =
+    Transaction {
+      ..placeholder,
+      inputs: [desk_in(self, 15_000_000, datum), desk_in(other, 15_000_000, datum)],
+      outputs: [out_to(pkh_a, 14_625_000), out_to(pkh_fee, 375_000)],
+      extra_signatories: [pkh_oracle],
+    }
+  desk_escrow.spend(Some(datum), Settle { winner: 0 }, self, tx)
+}
+
+test refund_before_deadline_without_owner_fails() fail {
+  let self = mock_output_reference(0)
+  let datum = sample_datum((True, False, False), Open)
+  let tx =
+    Transaction {
+      ..placeholder,
+      inputs: [desk_in(self, 7_000_000, datum)],
+      outputs: [out_to(pkh_a, 5_000_000)],
+      validity_range: interval_after(500_000),
+      extra_signatories: [pkh_a],
+    }
+  desk_escrow.spend(Some(datum), Refund, self, tx)
+}
+
+test refund_early_by_owner() {
+  let self = mock_output_reference(0)
+  let datum = sample_datum((True, False, False), Open)
+  let tx =
+    Transaction {
+      ..placeholder,
+      inputs: [desk_in(self, 7_000_000, datum)],
+      outputs: [out_to(pkh_a, 5_000_000)],
+      validity_range: interval_after(500_000),
+      extra_signatories: [pkh_owner],
+    }
+  desk_escrow.spend(Some(datum), Refund, self, tx)
+}
+
+test refund_seated_by_owner_before_deadline_fails() fail {
+  let self = mock_output_reference(0)
+  let datum = sample_datum((True, True, True), Seated)
+  let tx =
+    Transaction {
+      ..placeholder,
+      inputs: [desk_in(self, 15_000_000, datum)],
+      outputs: [
+        out_to(pkh_a, 5_000_000),
+        out_to(pkh_b, 5_000_000),
+        out_to(pkh_c, 5_000_000),
+      ],
+      validity_range: interval_after(500_000),
+      extra_signatories: [pkh_owner],
+    }
+  desk_escrow.spend(Some(datum), Refund, self, tx)
 }
 
 test refund_after_deadline() {

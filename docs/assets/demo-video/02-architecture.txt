@@ -1,0 +1,1 @@
+Counselor's Table Desk Escrow locks three seats into one Cardano UTxO. The Ice and Fire board stays off-chain. When the match ends, an oracle signs Settle using Contracts Library is authorized. The winner receives the pot minus a platform fee. Early abort returns deposits after the deadline, or with an owner signature before every seat has paid.

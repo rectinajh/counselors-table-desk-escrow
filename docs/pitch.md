@@ -18,6 +18,7 @@ Settle ──► winner pot − platform fee_bps
 - Cardano holds deposits and settles once.
 - Platform earns **rake per table**.
 - Live preprod: open → deposit×3 → settle + owner early-refund (see `docs/preprod-evidence.json`).
+- CIP-30 wallet panel: connect Lace / Eternl (or a solo judge table) and sign the same path in the browser.
 
 ## Unit economics (illustrative)
 
@@ -37,6 +38,11 @@ Tables scale with the off-chain game; escrow is a thin, reusable DeFi rail. Rais
 - UTxO escrow fits “lock then release” without an account-model mess.
 - Built from **cardano-init** (Aiken + Mesh + Yaci) and **ContractsLibrary** `is_authorized` for the oracle (and owner refund).
 - Preprod script + txs: `docs/preprod-evidence.json`.
+
+## Demo video
+
+~2 min English walkthrough (problem → architecture → tools → full demo → wallet preprod → rake):
+[`docs/assets/desk-escrow-demo.mp4`](assets/desk-escrow-demo.mp4) · GitHub Release `demo-v1`.
 
 ## Ask
 

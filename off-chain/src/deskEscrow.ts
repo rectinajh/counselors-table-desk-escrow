@@ -1,5 +1,6 @@
 import {
   BuiltTx,
+  cst,
   IFetcher,
   ISubmitter,
   NetworkInput,
@@ -100,6 +101,15 @@ export function feeOf(pot: bigint, feeBps: number): bigint {
 
 export function pkhFromAddress(bech32: string): string {
   return resolvePaymentKeyHash(bech32);
+}
+
+/** Bech32 change address of any TxWallet: CIP-30 APIs answer in hex, Mesh wallets in bech32. */
+export async function walletChangeAddress(wallet: TxWallet): Promise<string> {
+  const raw = await wallet.getChangeAddress();
+  if (raw.startsWith("addr")) return raw;
+  const addr = cst.Address.fromString(raw);
+  if (!addr) throw new Error(`unrecognised change address: ${raw}`);
+  return addr.toBech32();
 }
 
 export function getDeskEscrowValidator(blueprint: Blueprint): string {

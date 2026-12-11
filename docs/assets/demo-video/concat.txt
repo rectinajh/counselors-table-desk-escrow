@@ -1,0 +1,6 @@
+file 'seg-01-problem.mp4'
+file 'seg-02-architecture.mp4'
+file 'seg-03-tools.mp4'
+file 'seg-04-frontend.mp4'
+file 'seg-05-wallet.mp4'
+file 'seg-06-business.mp4'

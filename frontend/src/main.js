@@ -372,7 +372,7 @@ function render() {
           locked: lockedEscrow && !B.overlay,
         })}
         <p class="note board-caption">
-          Off-chain three-camp board (display only · same visual language as Solana AI Tavern).
+          Off-chain three-camp board (K/G/B/N/R/C/P · same visual language as Solana AI Tavern).
           Escrow never trusts these moves — only seat deposits + oracle settle.
         </p>
       </div>

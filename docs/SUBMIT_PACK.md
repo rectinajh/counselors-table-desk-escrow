@@ -1,5 +1,12 @@
 # Submit pack — AlwaysTrue Cardano DevX
 
+Portal: https://alwaystrue.io/hackathon  
+Deadline: **2026-12-13 18:00 UTC** · only the Final-form SHA is judged.
+
+Self-score: [`JUDGE_REVIEW.md`](JUDGE_REVIEW.md) · Human checklist: [`HUMAN_STEPS.md`](HUMAN_STEPS.md)
+
+---
+
 ## One-liner
 
 Three-house **DeskEscrow** on Cardano: Stark / Lannister / Targaryen lock ADA; Ice & Fire board stays off-chain; oracle settles the pot via ContractsLibrary `is_authorized`; platform takes a per-table rake. Same story as our Celo strip — money rail is ADA.
@@ -14,27 +21,66 @@ Three-house **DeskEscrow** on Cardano: Stark / Lannister / Targaryen lock ADA; I
 | Script (preprod) | `addr_test1wzna7qflnrq2tcq6c3q94upvazwy2pex98lsrzql9efnvpsxv0nen` |
 | Script hash | `a7df013f98c0a5e01ac4405af02ce89c45072629ff01881f2e533606` |
 | Frontend | `just frontend` → http://localhost:5177 (paste `VITE_DEMETER_API_KEY`) |
-| Hosted frontend | https://rectinajh.github.io/counselors-table-desk-escrow/ (after Pages workflow) |
+| Hosted frontend | https://rectinajh.github.io/counselors-table-desk-escrow/ |
+| Board screenshot | [`docs/assets/desk-escrow-board.jpg`](assets/desk-escrow-board.jpg) |
 | Settle explorer | https://preprod.cardanoscan.io/transaction/89846164bde5117dc590e0f74662738d299f9b085fb040d08d15d0da6634d39f |
 | Refund explorer | https://preprod.cardanoscan.io/transaction/e3706f471f988ee51e90d66ec725ddab8788f50716c1e9279c285de3327e6d57 |
 
-## Final form fields
+## Final form fields (paste)
 
 ```text
 Repository URL: https://github.com/rectinajh/counselors-table-desk-escrow
-Final commit SHA: `git rev-parse HEAD` (tip after last push; currently run before submit)
-Hosted frontend (optional): https://rectinajh.github.io/counselors-table-desk-escrow/
+Final commit SHA: 3526d534b162bd6fe683dc084e5c46457b8cee5d
+Hosted frontend: https://rectinajh.github.io/counselors-table-desk-escrow/
 ```
 
-**Deadline:** 2026-12-13 18:00 UTC. Only this SHA is judged.
+> After any later push, re-run on the public repo: `git rev-parse HEAD` (or check GitHub main tip) and paste **that** SHA instead.
+
+## Short description (≤280)
+
+```text
+Stark / Lannister / Targaryen lock ADA in DeskEscrow; Ice & Fire board stays off-chain; oracle settles the pot via ContractsLibrary is_authorized; platform takes per-table rake. cardano-init + preprod evidence.
+```
+
+## Full description (paste-ready)
+
+```markdown
+## Background
+
+Friend tables already play Ice & Fire three-sided chess (Stark / Lannister / Targaryen). Money fights start when a house falls — today that is “trust me, send ADA”. Putting the whole rules engine on Cardano is overkill; putting **only the table stake** on-chain is enough.
+
+Same Counselor's Table story as our Celo strip; this repo is the **ADA escrow rail** (hire / Altana stay on Celo). Demo board uses the same visual language as our Solana AI Tavern (circular three-camp BoardFace + wood pieces).
+
+## Innovation
+
+- **Escrow, not the game** — UTxO locks 3× stake; board never becomes a Plutus cost bomb
+- **ContractsLibrary compose** — oracle settle (+ owner refund) via `authorization.is_authorized(VerificationKey)`
+- **Thin DeFi rail** — per-table rake (`fee_bps`); reusable DeskEscrow shape across chains
+- **Honest demo** — standard sanren opening (16×3 pieces on real display nodes); escrow only trusts deposits + oracle
+
+## Solution
+
+```text
+Open → Deposit×3 → (off-chain board) → Settle { winner } + rake
+```
+
+| Layer | Mechanism |
+|-------|-----------|
+| DeskEscrow (Aiken) | Open / Deposit / Settle / Refund on preprod |
+| Oracle | ContractsLibrary `is_authorized` |
+| Mesh builders | Vitest + live `preprod-live` / `preprod-refund` scripts |
+| Frontend | Vite + GitHub Pages; ▶ Run full demo |
+
+Live evidence: open → deposit×3 → settle + refund txs in `docs/preprod-evidence.json`.
+```
 
 ## What was built this hackathon
 
 - Aiken `desk_escrow` validator + positive/negative unit tests
 - Compose ContractsLibrary `authorization.is_authorized` for oracle settle (+ owner refund)
 - Mesh off-chain builders + Vitest + `preprod-live` / `preprod-refund` scripts
-- Vite frontend Live preprod panel (external Demeter/Blockfrost key)
-- Spec, pitch PDF, live evidence JSON
+- Vite frontend: Solana-parity three-camp board + full Open→Deposit×3→plies→Settle demo + Live preprod panel
+- Spec, pitch PDF, README (Background / Innovation / Solution + screenshot), live evidence JSON
 
 ## Explicitly not in scope
 

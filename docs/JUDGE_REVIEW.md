@@ -3,8 +3,8 @@
 | Criterion | Notes |
 |-----------|--------|
 | Technical execution | cardano-init monorepo; Aiken V3 validator; Mesh builders; `just build` / `just test` green; live preprod txs |
-| Innovation | Ice & Fire three-house pot (Stark/Lannister/Targaryen) with platform rake — same Counselor's Table story as Celo; fun board off-chain, money on Cardano |
-| Completion | Open → deposit×3 → settle + refund; full-flow board demo; Vite Live preprod; spec + pitch |
+| Innovation | Ice & Fire three-house pot (Stark/Lannister/Targaryen) with platform rake — same Counselor's Table story as Celo; fun board off-chain, money on Cardano; ContractsLibrary `is_authorized` composed into settle |
+| Completion | Open → deposit×3 → settle + refund; Solana-parity three-camp board + ▶ full demo; Vite Live preprod; README Background/Innovation/Solution + screenshot; spec + pitch |
 | Security | See threat model below |
 | Tools | **cardano-init** first commit; **contracts-library-aiken** `is_authorized` composed into DeskEscrow settle/refund |
 
